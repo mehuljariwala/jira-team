@@ -1,0 +1,11 @@
+{
+  "name": "jira-team-browser",
+  "private": true,
+  "description": "Playwright runner for the jira-team Browser phase (outside your repository)",
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  },
+  "dependencies": {
+    "@playwright/mcp": "^0.0.87"
+  }
+}

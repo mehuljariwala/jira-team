@@ -1,0 +1,11 @@
+<!doctype html><html><body><main id="app"></main><script>
+window.App = window.App || {};
+App.flags = { myFlag: { isEnabled: false }, other: 1 };
+App.analytics = { track() { window.__sent = (window.__sent || 0) + 1; } };
+setTimeout(() => {
+  const b = document.createElement('button');
+  b.textContent = App.flags.myFlag.isEnabled ? 'Flag on' : 'Flag off';
+  b.onclick = () => App.analytics.track('selftest click', { value: 'x' });
+  document.getElementById('app').appendChild(b);
+}, 100);
+</script></body></html>

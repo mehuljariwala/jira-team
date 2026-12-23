@@ -1,0 +1,15 @@
+{
+  "jiraUrl": "https://jira.example.com",
+  "repo": "/absolute/path/to/your/repository",
+  "baseBranch": "main",
+  "githubRepo": "your-org/your-repo",
+  "githubUser": "",
+  "githubOrgs": ["your-org"],
+  "localUrl": "http://localhost:3000",
+  "serverCommand": "npm run dev",
+  "formatCommand": "npm run lint -- --fix",
+  "reviewStatus": "In Review",
+  "qaStatus": "In QA",
+  "doneStatuses": ["Done", "Closed", "Resolved"],
+  "reopenedStatuses": ["Reopened"]
+}

@@ -1,0 +1,2103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jira team</title>
+<meta name="jt-token" content="__JT_TOKEN__">
+<meta name="jira-url" content="__JIRA_URL__">
+<style>
+  @font-face { font-family: 'Geist'; src: url('/fonts/geist-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Geist Mono'; src: url('/fonts/geist-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Libertinus Serif'; src: url('/fonts/libertinus-serif-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  :root {
+    --page: #fbfbfa; --panel: #ffffff; --panel2: #f5f4f1; --line: #ececec; --text: #111111; --muted: #6e6e72; --gray: #a3a3a8;
+    --sidebar: #f6f6f4; --sidebar-accent: #ebebe7; --sidebar-line: #e7e7e3;
+    --accent: #ffd0c4; --brand: #b85042;
+    --green: #2f7a45; --green-bg: #e6f1e9; --amber: #7a4a16; --amber-bg: #fbf2e7; --red: #b3261e; --red-bg: #fbe9e7;
+    --add-bg: #e6f1e9; --add-sign: #2f7a45; --del-bg: #fbe9e7; --del-sign: #b3261e; --hunk-bg: #f5f4f1;
+    --radius: 10px; --shadow: 0 1px 2px rgba(17, 17, 17, .04), 0 8px 24px rgba(17, 17, 17, .05);
+    --serif: 'Libertinus Serif', ui-serif, Georgia, serif;
+    --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.55 var(--sans); background: var(--page); color: var(--text); -webkit-font-smoothing: antialiased; }
+  a { color: var(--text); text-decoration: underline; text-decoration-color: #c9c9c4; text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--text); }
+  header { display: flex; align-items: center; gap: 18px; padding: 12px 24px; background: rgba(255, 255, 255, .88); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 3; }
+  header h1 { font-family: var(--serif); font-weight: 400; font-size: 25px; letter-spacing: -0.03em; margin: 0; }
+  .nav, .tabs, .seg { display: inline-flex; gap: 2px; background: var(--panel2); padding: 3px; border-radius: 999px; }
+  .nav button, .tabs button, .seg button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; cursor: pointer; color: var(--muted); font: inherit; font-weight: 500; font-size: 13.5px; }
+  .nav button.on, .tabs button.on, .seg button.on { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(17, 17, 17, .08), 0 0 0 1px var(--line); }
+  .nav button:hover, .tabs button:hover, .seg button:hover { color: var(--text); }
+  .seg button { padding: 4px 12px; font-size: 12.5px; }
+  .live { color: var(--muted); font-size: 12.5px; margin-left: 12px; display: flex; align-items: center; gap: 6px; }
+  .start-form { display: flex; gap: 6px; margin-left: auto; align-items: center; }
+  .start-form input { width: 290px; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; background: #fff; }
+  .start-form input:focus { outline: none; border-color: #c9c9c4; box-shadow: 0 0 0 3px rgba(17, 17, 17, .06); }
+  .start-form .btn.mini { margin-top: 0; padding: 7px 14px; }
+  .start-msg { font-size: 12px; color: var(--muted); max-width: 320px; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: .35; } 100% { opacity: 1; } }
+  .layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: calc(100vh - 64px); }
+  .layout.collapsed { grid-template-columns: 60px minmax(0, 1fr); }
+  aside { background: var(--sidebar); border-right: 1px solid var(--sidebar-line); }
+  .side-inner { position: sticky; top: 64px; max-height: calc(100vh - 64px); overflow-y: auto; padding: 14px 10px; box-sizing: border-box; }
+  .side-group { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 14px 10px 6px; }
+  .side-link { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; color: var(--text); text-decoration: none; margin-bottom: 2px; }
+  .side-link:hover { background: var(--sidebar-accent); }
+  .side-link.on { background: #fff; box-shadow: 0 0 0 1px var(--sidebar-line); }
+  .side-link svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .side-link .s-label { font-size: 13.5px; font-weight: 500; }
+  .side-link .s-detail { grid-column: 2 / -1; font-size: 12px; line-height: 1.35; color: var(--muted); }
+  .side-link .s-count { font-size: 11.5px; font-weight: 500; padding: 0 7px; border-radius: 999px; background: var(--panel2); color: var(--muted); }
+  .side-link .s-count.hot { background: var(--amber-bg); color: var(--amber); }
+  .side-sub { display: block; margin: 0 0 4px 40px; padding: 5px 10px; border-radius: 6px; background: #fff; font-size: 12.5px; color: var(--text); text-decoration: none; }
+  .side-toggle { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; padding: 8px 10px; margin-top: 10px; cursor: pointer; border-radius: 8px; width: 100%; text-align: left; }
+  .side-toggle:hover { background: var(--sidebar-accent); color: var(--text); }
+  .collapsed .side-group, .collapsed .s-label, .collapsed .s-detail, .collapsed .side-sub { display: none; }
+  .collapsed .side-link { grid-template-columns: 20px; position: relative; }
+  .collapsed .s-count { position: absolute; top: 0; right: -2px; padding: 0 5px; font-size: 10px; }
+  .collapsed .side-toggle { text-align: center; }
+  .onto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .onto-bar input { flex: 1 1 280px; max-width: 460px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font: inherit; background: #fff; }
+  .onto-bar select { border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; font: inherit; background: #fff; }
+  .onto-grid { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .onto-list { max-height: calc(100vh - 230px); overflow-y: auto; padding: 8px; }
+  .onto-item { display: block; padding: 8px 10px; border-radius: 8px; text-decoration: none; color: var(--text); }
+  .onto-item:hover { background: var(--panel2); }
+  .onto-item.on { background: var(--accent); }
+  .onto-item b { font-weight: 500; font-size: 13.5px; overflow-wrap: anywhere; }
+  .onto-item small { color: var(--muted); display: block; font-size: 12px; }
+  .onto-svg { width: 100%; height: auto; display: block; }
+  .onto-svg a text { fill: var(--text); font-size: 12px; }
+  .onto-svg a:hover text { fill: var(--brand); text-decoration: underline; }
+  .onto-svg .rel { fill: var(--muted); font-size: 10.5px; }
+  .onto-svg path { fill: none; stroke: #d5d5d0; }
+  .cov { display: grid; grid-template-columns: 170px minmax(0, 1fr) 130px; gap: 10px; align-items: center; padding: 4px 0; font-size: 13px; }
+  .cov i { display: block; height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; }
+  .cov i span { display: block; height: 100%; background: var(--brand); }
+  .cov .muted { text-align: right; font-size: 12px; }
+  @media (max-width: 1100px) { .onto-grid { grid-template-columns: 1fr; } .onto-list { max-height: 320px; } }
+  table.num th:nth-child(n+3), table.num td:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
+  .code-grid { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .code-results { max-height: calc(100vh - 250px); overflow-y: auto; padding: 8px; }
+  .code-results h4 { margin: 10px 8px 4px; font-size: 13px; }
+  .code-hit { display: block; padding: 5px 8px; border-radius: 8px; text-decoration: none; color: var(--text); font-size: 12.5px; }
+  .code-hit:hover, .code-hit.on { background: var(--panel2); }
+  .code-hit b { font-weight: 500; overflow-wrap: anywhere; }
+  .code-hit code { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); background: none; padding: 0; }
+  .code-view { --c-bg: #fff; --c-text: #1f2328; --c-dim: #8b929a; --c-key: #a0338c; --c-str: #0b6b3a; --c-com: #6b7280; --c-num: #0a58a8; --c-on: #fff3d6; background: var(--c-bg); color: var(--c-text); font: 12px/1.6 var(--mono); max-height: 62vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+  .code-view.dark { --c-bg: #1b1d21; --c-text: #dde1e6; --c-dim: #7d8590; --c-key: #e39ad3; --c-str: #8fd6a4; --c-com: #9aa3ad; --c-num: #8fc2f5; --c-on: #4a3b17; }
+  .code-view div { display: flex; white-space: pre; min-width: max-content; }
+  .code-view div.on { background: var(--c-on); }
+  .code-view i { font-style: normal; color: var(--c-dim); width: 52px; padding-right: 12px; text-align: right; user-select: none; flex: none; }
+  .code-view .k { color: var(--c-key); } .code-view .s { color: var(--c-str); } .code-view .c { color: var(--c-com); } .code-view .n { color: var(--c-num); }
+  .code-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .code-links ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 260px; overflow-y: auto; font-size: 12.5px; }
+  .code-links li { padding: 3px 0; overflow-wrap: anywhere; }
+  @media (max-width: 900px) { .code-grid { grid-template-columns: minmax(0, 1fr); } }
+  .page-head { margin-bottom: 18px; }
+  .page-head h2 { font-family: var(--serif); font-weight: 400; font-size: 30px; letter-spacing: -0.03em; margin: 0 0 4px; }
+  .page-head p { color: var(--muted); margin: 0; font-size: 13px; }
+  .gate-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  h2.section { font-family: var(--serif); font-weight: 400; font-size: 23px; letter-spacing: -0.025em; color: var(--text); margin: 30px 2px 12px; }
+  aside h2.section { font-size: 19px; margin: 4px 4px 12px; }
+  .ticket { padding: 10px 12px; border-radius: var(--radius); cursor: pointer; border: 1px solid transparent; margin-bottom: 4px; }
+  .ticket:hover { background: var(--sidebar-accent); }
+  .ticket.active { background: #fff; border-color: var(--sidebar-line); box-shadow: var(--shadow); }
+  .ticket .key { font-weight: 600; letter-spacing: -0.01em; }
+  .ticket .title { color: var(--muted); font-size: 12.5px; margin-top: 3px; line-height: 1.45; }
+  .badge { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 1px 9px; border-radius: 999px; background: var(--panel2); color: var(--muted); margin-left: 6px; }
+  .badge.running { background: var(--accent); color: var(--text); }
+  .badge.finished { background: var(--green-bg); color: var(--green); }
+  .badge.stalled, .badge.failures, .badge.waiting { background: var(--amber-bg); color: var(--amber); }
+  main { padding: 30px 40px 60px; overflow: auto; }
+  .editor-panel { display: none; grid-template-rows: auto minmax(0, 1fr); position: sticky; top: 64px; height: calc(100vh - 64px); background: var(--bg, #fff); }
+  .layout.editing > main { display: none; }
+  .layout.editing > .editor-panel { display: grid; }
+  .editor-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 7px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .editor-bar select { max-width: min(420px, 60vw); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font: inherit; background: #fff; }
+  .editor-bar .muted { flex: 1; }
+  .editor-panel iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .empty { color: var(--muted); padding: 40px; text-align: center; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .ticket-head h3 { font-family: var(--serif); font-weight: 400; font-size: 36px; line-height: 1.1; letter-spacing: -0.035em; margin: 0 0 12px; max-width: 1000px; }
+  .ticket-head h3 a { color: var(--brand); text-decoration: none; }
+  .stepper { display: flex; gap: 6px; margin: 22px 0 24px; flex-wrap: wrap; }
+  .step { flex: 1; min-width: 110px; padding: 7px 12px; background: #fff; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12.5px; font-weight: 500; text-align: center; }
+  .step.done { color: var(--green); background: var(--green-bg); border-color: transparent; }
+  .step.now { color: #fff; background: var(--text); border-color: var(--text); }
+  .tabs { margin-bottom: 20px; }
+  .tabs .count { color: var(--muted); font-weight: 400; margin-left: 5px; font-size: 12px; }
+  .gate { background: #fffaf3; border: 1px solid #f0dcc0; border-radius: var(--radius); padding: 18px 20px; margin-bottom: 22px; box-shadow: var(--shadow); }
+  .gate.sent { background: var(--green-bg); border-color: #cfe5d6; }
+  .gate.next { background: #fff; border-color: var(--line); }
+  .gate-title { font-family: var(--serif); font-size: 22px; letter-spacing: -0.02em; color: var(--text); margin-bottom: 2px; }
+  .gate-title a { color: var(--brand); text-decoration: none; }
+  .gate.sent .gate-title { color: var(--green); }
+  .gate-help { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  .gate textarea, .feedback-form textarea, #bt-notes, .repo-note { width: 100%; min-height: 76px; background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; font: inherit; resize: vertical; }
+  textarea:focus, select:focus { outline: none; border-color: #c9c9c4; box-shadow: 0 0 0 3px rgba(17, 17, 17, .06); }
+  .gate .notes { margin-top: 6px; white-space: pre-wrap; color: var(--text); }
+  .gate-actions { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+  .btn { border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 500; background: #fff; color: var(--text); transition: box-shadow .15s, transform .15s; }
+  .btn:hover { box-shadow: 0 2px 10px rgba(17, 17, 17, .1); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .5; cursor: wait; box-shadow: none; }
+  .btn.approve { background: var(--text); color: #fff; border-color: var(--text); }
+  .btn.change { color: var(--amber); border-color: #ead2b0; }
+  .btn.stop { color: var(--red); border-color: #f1c9c4; }
+  #gate-msg { font-size: 12.5px; color: var(--muted); }
+  .run-head { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .run-head strong { font-family: var(--serif); font-weight: 400; font-size: 21px; letter-spacing: -0.02em; }
+  .run-head .meta { color: var(--muted); font-size: 12px; margin-left: auto; font-family: var(--mono); }
+  .phases { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 10px; overflow-x: auto; }
+  .phase { background: var(--panel2); border-radius: var(--radius); padding: 10px; min-height: 70px; }
+  .phase h4 { margin: 2px 2px 10px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; display: flex; justify-content: space-between; }
+  .agent { background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--gray); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; }
+  .agent.running { border-left-color: var(--brand); } .agent.done { border-left-color: var(--green); }
+  .agent.failed { border-left-color: var(--red); } .agent.stalled { border-left-color: var(--amber); }
+  .agent .name { font-weight: 600; display: flex; align-items: center; gap: 7px; letter-spacing: -0.01em; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gray); flex: none; }
+  .running .dot { background: var(--brand); animation: pulse 1.2s infinite; } .done .dot { background: var(--green); }
+  .failed .dot { background: var(--red); } .stalled .dot { background: var(--amber); }
+  .agent .stats { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .agent .tool { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 5px; word-break: break-all; }
+  .agent .said { font-size: 12px; margin-top: 4px; }
+  details summary { cursor: pointer; }
+  .agent details { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .agent details table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  .agent details td { padding: 3px 4px; vertical-align: top; border-top: 1px solid var(--line); }
+  .waiting { color: var(--gray); font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px 13px; cursor: pointer; font-size: 12.5px; font-weight: 500; }
+  .chip:hover { box-shadow: 0 2px 8px rgba(17, 17, 17, .08); }
+  .chip.on { background: var(--text); color: #fff; border-color: var(--text); }
+  .chip small { color: var(--muted); margin-left: 6px; font-weight: 400; } .chip.on small { color: #c9c9c4; }
+  .md h1, .md h2, .md h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; line-height: 1.2; }
+  .md h1 { font-size: 30px; margin: 4px 0 12px; } .md h2 { font-size: 23px; margin-top: 26px; } .md h3 { font-size: 19px; margin-top: 20px; }
+  .md h4 { font-size: 14px; font-weight: 600; }
+  .md pre { background: var(--panel2); padding: 12px; border-radius: 8px; overflow: auto; }
+  .md code { font-family: var(--mono); font-size: 12px; background: var(--panel2); padding: 1px 5px; border-radius: 5px; }
+  .md pre code { padding: 0; background: none; }
+  .md table { border-collapse: collapse; margin: 10px 0; }
+  .md td, .md th { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+  .md th { background: var(--panel2); font-weight: 600; }
+  .diff-file { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; background: #fff; box-shadow: var(--shadow); }
+  .diff-file > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--panel2); border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; font-weight: 500; }
+  .diff-file > summary::-webkit-details-marker { display: none; }
+  .diff-file .stat { margin-left: auto; font-weight: 600; }
+  .diff-file .stat .a { color: var(--add-sign); } .diff-file .stat .d { color: var(--del-sign); margin-left: 6px; }
+  .diff-file .tag { font-size: 11px; font-weight: 600; padding: 0 7px; border-radius: 999px; background: var(--green-bg); color: var(--green); font-family: var(--sans); }
+  table.diff { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+  table.diff td { padding: 0 8px; white-space: pre-wrap; word-break: break-all; vertical-align: top; }
+  table.diff td.n { width: 1%; min-width: 42px; color: var(--gray); text-align: right; user-select: none; border-right: 1px solid var(--line); }
+  table.diff td.s { width: 1%; user-select: none; }
+  table.diff tr.add td { background: var(--add-bg); } table.diff tr.add td.s { color: var(--add-sign); }
+  table.diff tr.del td { background: var(--del-bg); } table.diff tr.del td.s { color: var(--del-sign); }
+  table.diff tr.hunk td { background: var(--hunk-bg); color: var(--muted); padding: 4px 10px; }
+  table.diff tr.meta td { color: var(--muted); font-style: italic; }
+  .md .diff-file { margin: 8px 0 18px; }
+  table.diff.split { table-layout: fixed; }
+  table.diff.split td.n { width: 48px; min-width: 0; }
+  table.diff.split td.c { width: auto; }
+  table.diff.split td.c + td.n { border-left: 1px solid var(--line); }
+  table.diff.split td.del { background: var(--del-bg); } table.diff.split td.add { background: var(--add-bg); }
+  table.diff.split td.e { background: repeating-linear-gradient(135deg, #f8f8f6, #f8f8f6 6px, #f0f0ec 6px, #f0f0ec 12px); }
+  table.diff.split td.n.del { background: #f6d9d5; color: var(--del-sign); } table.diff.split td.n.add { background: #d5e9dc; color: var(--add-sign); }
+  mark.w-del { background: rgba(179, 38, 30, .18); color: inherit; border-radius: 3px; } mark.w-add { background: rgba(47, 122, 69, .22); color: inherit; border-radius: 3px; }
+  .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; color: var(--muted); font-size: 12.5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  table.list { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.list th { text-align: left; color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  table.list td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .pill { font-size: 11.5px; font-weight: 500; padding: 1px 9px; border-radius: 999px; }
+  table.bt { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.bt th { text-align: left; font-weight: 500; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  table.bt td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.bt td:nth-child(1), table.bt td:nth-child(4), table.bt td:nth-child(5), table.bt td:nth-child(6) { white-space: nowrap; }
+  table.bt td.err { color: var(--red); font-family: var(--mono); font-size: 11.5px; word-break: break-word; }
+  table.bt img { width: 120px; height: 80px; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: 6px; display: block; }
+  .bt-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+  .pill.approve, .pill.learned { background: var(--green-bg); color: var(--green); }
+  .pill.change, .pill.pending { background: var(--amber-bg); color: var(--amber); }
+  .pill.stop { background: var(--red-bg); color: var(--red); } .pill.skipped { background: var(--panel2); color: var(--muted); }
+  .muted { color: var(--muted); }
+  .hint { background: var(--panel2); color: #3d3d40; border-radius: var(--radius); padding: 11px 14px; margin-bottom: 16px; font-size: 13px; }
+  .thread { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; margin-bottom: 12px; box-shadow: var(--shadow); overflow: hidden; }
+  .thread.resolved { opacity: .6; }
+  .thread-head { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--panel2); border-bottom: 1px solid var(--line); font-size: 12px; }
+  .thread-head code { font-family: var(--mono); }
+  .thread-head .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .thread-body { padding: 8px 16px; }
+  .thread-body .who { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .tag-s { font-size: 11px; font-weight: 500; padding: 1px 8px; border-radius: 999px; background: #fff; color: var(--muted); }
+  .tag-s.open { background: var(--amber-bg); color: var(--amber); } .tag-s.done { background: var(--green-bg); color: var(--green); }
+  .teams-card .head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .teams-card .head b { font-family: var(--serif); font-weight: 400; font-size: 19px; letter-spacing: -0.02em; }
+  .teams-card .head .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .teams-preview { border-left: 3px solid #5b5fc7; background: #f7f7fc; border-radius: 8px; padding: 10px 16px; }
+  .teams-preview p { margin: 6px 0; } .teams-preview ul { margin: 6px 0; padding-left: 20px; }
+  .warn { background: var(--amber-bg); color: var(--amber); border-radius: 8px; padding: 7px 11px; font-size: 12.5px; margin-bottom: 10px; }
+  .jira-comment { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; margin-bottom: 10px; padding: 10px 14px; box-shadow: var(--shadow); }
+  .jira-comment.mine { background: var(--panel2); box-shadow: none; }
+  .jira-comment .who { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+  .jira-comment .who b { color: var(--text); font-weight: 600; }
+  .jira-comment .body { white-space: pre-wrap; font-size: 13.5px; }
+  pre.wiki { white-space: pre-wrap; font-family: var(--mono); font-size: 12.5px; background: var(--panel2); border-radius: 8px; padding: 12px; margin: 0; }
+  .insights { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 18px 0 8px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+  .stat .num { font-family: var(--serif); font-size: 40px; line-height: 1; letter-spacing: -0.03em; }
+  .stat .label { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .stat .sub { font-size: 12px; margin-top: 2px; color: var(--muted); }
+  .stat.hot .num { color: var(--brand); }
+  .attention { display: flex; flex-direction: column; gap: 8px; }
+  .att { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; box-shadow: var(--shadow); }
+  .att:hover { box-shadow: 0 2px 12px rgba(17, 17, 17, .08); }
+  .att .what { flex: 1; min-width: 0; }
+  .att .what .t { font-weight: 600; letter-spacing: -0.01em; }
+  .att .what .d { color: var(--muted); font-size: 12.5px; margin-top: 2px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .att .when { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .pill.gray { background: var(--panel2); color: var(--muted); } .pill.peach { background: var(--accent); color: var(--text); }
+  .home-head { display: flex; align-items: flex-end; gap: 12px; }
+  .home-head h3 { font-family: var(--serif); font-weight: 400; font-size: 38px; letter-spacing: -0.035em; margin: 0; }
+  .home-head .right { margin-left: auto; display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 12.5px; }
+  .err { background: var(--red-bg); color: var(--red); border-radius: 8px; padding: 7px 11px; font-size: 12.5px; margin: 10px 0; }
+  table.list td .snip { color: var(--muted); font-size: 12px; margin-top: 2px; max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 800px) { .layout, .layout.collapsed { grid-template-columns: 60px minmax(0, 1fr); } .side-group, .s-label, .s-detail, .side-sub, .side-toggle { display: none; } .side-link { grid-template-columns: 20px; position: relative; } .s-count { position: absolute; top: 0; right: -2px; } }
+  .board-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .board-head h2 { font-family: var(--serif); font-weight: 400; font-size: 30px; letter-spacing: -0.03em; margin: 0; }
+  .board-head .hint { color: var(--muted); font-size: 12.5px; }
+  .board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(172px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 12px; align-items: start; }
+  .col { background: var(--sidebar); border: 1px solid var(--sidebar-line); border-radius: var(--radius); padding: 10px 8px; min-height: calc(100vh - 200px); }
+  .col-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 2px 6px 10px; }
+  .col-head .n { font-weight: 500; letter-spacing: 0; background: #fff; border: 1px solid var(--sidebar-line); border-radius: 999px; padding: 0 8px; }
+  .kcard { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--gray); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; box-shadow: var(--shadow); }
+  .kcard:hover { border-color: var(--sidebar-line); border-left-color: var(--brand); }
+  .kcard.waiting { border-left-color: var(--amber); background: var(--amber-bg); }
+  .kcard.running { border-left-color: var(--brand); }
+  .kcard.active { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .kcard .k-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .kcard .k-key { font-weight: 600; font-size: 12.5px; color: var(--muted); }
+  .kcard .k-title { font-size: 13.5px; line-height: 1.4; margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .kcard .k-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .kcard .badge { margin-left: 0; }
+  .col .empty-col { color: var(--gray); font-size: 12px; text-align: center; padding: 18px 0; }
+  .drawer-backdrop { position: fixed; inset: 0; background: rgba(17, 17, 17, .18); z-index: 6; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(1120px, 74vw); background: var(--page); border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgba(17, 17, 17, .14); overflow: auto; padding: 20px 34px 60px; z-index: 7; }
+  .drawer-bar { position: sticky; top: -20px; display: flex; justify-content: flex-end; gap: 8px; padding: 8px 0; margin: -8px 0 4px; background: var(--page); z-index: 1; }
+  .drawer .ticket-head h3 { font-size: 30px; }
+  main:has(> .board-head) { padding: 24px 24px 40px; }
+  @media (max-width: 900px) { .drawer { width: 100vw; padding: 16px; } }
+  .home { max-width: 1180px; margin: 0 auto; }
+  .home-head h3 { font-size: 44px; }
+  .btn.mini { padding: 4px 11px; font-size: 12.5px; margin-top: 4px; display: inline-block; white-space: nowrap; }
+  td.nowrap { white-space: nowrap; }
+  .plan { padding: 4px 18px; }
+  .plan-item { display: flex; gap: 16px; align-items: flex-start; padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .plan-item:last-child { border-bottom: 0; }
+  .plan-num { font-family: var(--serif); font-size: 28px; line-height: 1; color: var(--brand); width: 26px; text-align: right; flex: none; }
+  .plan-body { flex: 1; min-width: 0; }
+  .plan-title { font-weight: 600; letter-spacing: -0.01em; }
+  .plan-why { color: var(--muted); font-size: 12.5px; margin-top: 2px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .plan-actions { display: flex; gap: 6px; flex: none; align-items: center; }
+  .plan-actions .btn.mini { margin-top: 0; }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .chart-title { font-family: var(--serif); font-size: 20px; letter-spacing: -0.02em; }
+  .chart-cap { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+  .bars { display: flex; flex-direction: column; gap: 2px; }
+  .bar-row { display: grid; grid-template-columns: 120px 1fr 34px; gap: 10px; align-items: center; padding: 3px 4px; border-radius: 6px; }
+  .bar-row:hover { background: var(--panel2); }
+  .bar-label { font-size: 12.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { height: 14px; display: block; }
+  .bar { display: block; height: 14px; background: #b85042; border-radius: 0 4px 4px 0; }
+  .bar-val { font-size: 12.5px; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+  tr.expand td { background: var(--panel2); }
+  .pr-threads { padding: 6px 4px; }
+  .pr-thread { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; cursor: pointer; }
+  .pr-thread-body { white-space: pre-wrap; font-size: 13px; max-height: 120px; overflow: auto; }
+  .pr-threads textarea { width: 100%; min-height: 56px; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; font: inherit; margin-top: 4px; }
+  .toast { position: fixed; right: 24px; bottom: 24px; max-width: 420px; background: var(--text); color: #fff; border-radius: 10px; padding: 12px 16px; font-size: 13px; box-shadow: 0 8px 30px rgba(17, 17, 17, .25); opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; z-index: 10; }
+  .toast.show { opacity: 1; transform: none; }
+  .toast.error { background: var(--red); }
+  .modal { position: fixed; inset: 0; background: rgba(17, 17, 17, .28); display: flex; align-items: center; justify-content: center; z-index: 20; }
+  .modal[hidden] { display: none; }
+  .modal-box { background: #fff; border-radius: 14px; padding: 22px 24px; max-width: 460px; width: calc(100% - 40px); box-shadow: 0 20px 60px rgba(17, 17, 17, .25); }
+  .modal-text { font-family: var(--serif); font-size: 21px; letter-spacing: -0.02em; line-height: 1.3; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+  .progress { padding: 14px 18px 12px; }
+  .progress-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .progress-head b { font-family: var(--serif); font-weight: 400; font-size: 20px; letter-spacing: -0.02em; }
+  .progress-pct { font-family: var(--serif); font-size: 20px; color: var(--brand); }
+  .live-dot { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .pbar { display: grid; gap: 4px; }
+  .pseg { height: 10px; border-radius: 999px; background: var(--panel2); display: block; }
+  .pseg.done { background: var(--green); }
+  .pseg.failed { background: var(--red); }
+  .pseg.skipped { background: repeating-linear-gradient(135deg, #f3f3f0, #f3f3f0 4px, #e9e9e5 4px, #e9e9e5 8px); }
+  .pseg.active { background: repeating-linear-gradient(45deg, #b85042, #b85042 8px, #d27a6c 8px, #d27a6c 16px); background-size: 32px 32px; animation: stripes 1s linear infinite; }
+  .pbar.indeterminate { grid-template-columns: 1fr; }
+  @keyframes stripes { from { background-position: 0 0; } to { background-position: 32px 0; } }
+  .plabels { display: grid; gap: 4px; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+  .plabels .active { color: var(--brand); font-weight: 600; } .plabels .done { color: var(--green); } .plabels .failed { color: var(--red); }
+  .feed { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .feed summary { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  .feed-list { max-height: 300px; overflow: auto; margin-top: 6px; font-size: 12.5px; }
+  .feed-row { display: grid; grid-template-columns: 76px 190px 1fr; gap: 10px; padding: 4px 2px; border-bottom: 1px dashed var(--line); }
+  .feed-row:last-child { border-bottom: 0; }
+  .feed-time { font-family: var(--mono); font-size: 11.5px; color: var(--gray); }
+  .feed-agent { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .feed-text { color: #3d3d40; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .feed-row.note .feed-text { color: var(--muted); font-style: italic; white-space: normal; }
+  .run-link { display: block; text-decoration: none; color: inherit; position: relative; }
+  .run-link .run-key { position: absolute; right: 18px; top: 14px; font-weight: 600; color: var(--brand); font-size: 13px; }
+  .home.dense { max-width: none; }
+  main:has(.home.dense) { padding: 16px 22px 16px; }
+  .home-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 12px; }
+  .home-top .hello { display: flex; align-items: baseline; gap: 12px; }
+  .home-top h3 { font-family: var(--serif); font-weight: 400; font-size: 30px; letter-spacing: -0.03em; margin: 0; }
+  .home-top .hello .btn.mini { margin-top: 0; }
+  .kpis { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+  .kpi { display: flex; align-items: baseline; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+  .kpi-num { font-family: var(--serif); font-size: 20px; letter-spacing: -0.02em; }
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi.hot .kpi-num { color: var(--brand); }
+  .home-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 14px; height: calc(100vh - 168px); min-height: 520px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 12px 14px; overflow: hidden; }
+  .panel-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .panel-head b { font-family: var(--serif); font-weight: 400; font-size: 20px; letter-spacing: -0.02em; }
+  .panel-scroll { overflow: auto; min-height: 0; flex: 1; margin: 0 -4px; padding: 0 4px; }
+  .seg.small { margin-bottom: 8px; align-self: flex-start; }
+  .seg.small button { padding: 3px 10px; font-size: 12px; }
+  .dense .plan-item { padding: 8px 0; gap: 10px; }
+  .dense .plan-num { font-size: 20px; width: 18px; }
+  .dense .plan-title { font-size: 13px; }
+  .dense .plan-why { font-size: 12px; -webkit-line-clamp: 1; }
+  .dense .plan-actions { margin-top: 5px; flex-wrap: wrap; }
+  .dense .progress { padding: 10px 12px 8px; margin-bottom: 8px; box-shadow: none; }
+  .dense .progress-head b, .dense .progress-pct { font-size: 16px; }
+  .row-item { border-bottom: 1px solid var(--line); padding: 7px 0; }
+  .row-item:last-child { border-bottom: 0; }
+  .row-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .row-line.meta { margin-top: 3px; font-size: 12px; flex-wrap: nowrap; }
+  .row-key { font-weight: 600; white-space: nowrap; text-decoration: none; color: var(--brand); font-size: 13px; }
+  .row-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .row-age { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .row-fail { color: var(--red); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .row-snip { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+  .row-snip b { color: var(--text); font-weight: 600; }
+  .row-actions { margin-left: auto; display: flex; gap: 4px; flex: none; }
+  .row-actions .btn.mini { margin-top: 0; padding: 2px 9px; font-size: 12px; }
+  .mini-title { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 6px 0 6px; }
+  .bars.mini .bar-row { grid-template-columns: 84px 1fr 24px; gap: 6px; padding: 1px 2px; }
+  .bars.mini .bar-label, .bars.mini .bar-val { font-size: 11.5px; }
+  .bars.mini .bar-track, .bars.mini .bar { height: 9px; }
+  .panel .pr-threads { padding: 6px 0 2px; }
+  @media (max-width: 1280px) { .home-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: auto; } .panel { max-height: 70vh; } }
+  @media (max-width: 800px) { .home-grid { grid-template-columns: 1fr; } }
+  .feedback-form b { font-family: var(--serif); font-weight: 400; font-size: 22px; letter-spacing: -0.02em; }
+  .feedback-form .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .feedback-form select { border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; font: inherit; background: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Jira team</h1>
+  <span class="badge" id="summary"></span>
+  <form class="start-form" id="start-form" autocomplete="off"><input id="start-ticket" placeholder="Start a ticket: ABC-123 or Jira link"><button class="btn approve mini" id="start-go">Start</button></form>
+  <span id="start-msg" class="start-msg"></span>
+  <div class="live"><span class="pulse" id="pulse"></span><span id="updated">connecting…</span></div>
+</header>
+<div class="layout">
+  <aside><nav class="side-inner" id="sidebar" aria-label="Pages"></nav></aside>
+  <main id="main"><div class="empty">Loading…</div></main>
+  <section class="editor-panel" id="editor-panel" aria-label="Editor">
+    <div class="editor-bar"><select id="editor-folder" aria-label="Folder open in the editor"></select><span class="muted" id="editor-note" role="status"></span><a class="btn mini" href="#code" id="editor-back">Code search</a><button class="btn mini" id="editor-full">Full screen</button></div>
+    <iframe id="editor-frame" title="VS Code editor" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+  </section>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-text"><div id="modal-text" class="modal-text"></div><div class="modal-actions"><button class="btn plain" id="modal-cancel">Cancel</button><button class="btn approve" id="modal-ok">Continue</button></div></div></div>
+<script>
+const POLL_MS = 3000;
+const CODE_DIFF_REFRESH_MS = 10000;
+const STEPS = ['Plan', 'Plan gate', 'Build', 'PR gate', 'PR review', 'Merged', 'QA'];
+const STAGE_STEP = { planned: 1, approved: 2, built: 3, shipped: 4, 'in-review': 4, merged: 5, 'in-qa': 6, done: 7 };
+const GATE_STEP = { plan: 1, pr: 3, review: 4, qa: 6, ship: 3 };
+const TOKEN = document.querySelector('meta[name="jt-token"]').content;
+const JIRA_URL = document.querySelector('meta[name="jira-url"]').content;
+
+const ui = { view: 'home', key: null, tab: 'overview', file: null, gateNotes: '', diffMode: localStorage.getItem('jt-diff-mode') || 'split', feedbackText: '', feedbackRole: 'All', selectedThreads: new Set(), requestText: '', homeOpenPr: null, homeSelected: {}, homeNotes: '', homeMsg: null, jiraFilter: 'reply', nextNotes: '' };
+const FEEDBACK_ROLES = ['All', 'Product manager', 'Requirements', 'Research', 'Figma', 'Implementer', 'Reviewer', 'Tester'];
+let data = null;
+let toastTimer = null;
+
+function confirmModal(text) {
+  return new Promise(resolve => {
+    const modal = document.getElementById('modal');
+    const ok = document.getElementById('modal-ok');
+    const cancel = document.getElementById('modal-cancel');
+    document.getElementById('modal-text').textContent = text;
+    modal.hidden = false;
+    ok.focus();
+    const close = answer => {
+      modal.hidden = true;
+      ok.onclick = null;
+      cancel.onclick = null;
+      document.removeEventListener('keydown', onKey);
+      resolve(answer);
+    };
+    const onKey = ev => { if (ev.key === 'Escape') close(false); };
+    ok.onclick = () => close(true);
+    cancel.onclick = () => close(false);
+    document.addEventListener('keydown', onKey);
+  });
+}
+
+window.addEventListener('error', ev => toast('Dashboard error: ' + ev.message, true));
+window.addEventListener('unhandledrejection', ev => toast('Dashboard error: ' + (ev.reason && ev.reason.message || ev.reason), true));
+
+function toast(text, isError) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.className = 'toast show' + (isError ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast' + (isError ? ' error' : ''); }, isError ? 10000 : 6000);
+}
+const cache = { files: {}, codeDiff: {} };
+
+const isWaiting = t => t.state && t.state.awaiting in GATE_STEP && !(t.decisions && t.decisions[t.state.awaiting]);
+
+// One entry per page: the sidebar, the URL hash and render() all read this list. See README "Add a page".
+const ROUTES = [
+  { id: 'home', group: 'Work', label: 'Home', detail: 'Start your day, open PRs and Jira', icon: '<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>', render: main => renderHomeView(main) },
+  { id: 'gates', group: 'Work', label: 'Waiting for you', detail: 'Tickets that need your decision', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', count: () => data.tickets.filter(isWaiting).length, hot: true, render: main => renderGatesView(main) },
+  { id: 'tickets', hash: 'board', group: 'Work', label: 'Tickets', detail: 'Board from To do to Done', icon: '<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/>', count: () => data.tickets.length, render: main => renderBoardView(main) },
+  { id: 'runs', group: 'Team', label: 'Workflow runs', detail: 'Plan and build runs, newest first', icon: '<path d="M7 5l11 7-11 7z"/>', count: () => data.runs.filter(r => r.status === 'running').length, hot: true, render: main => renderRunsView(main) },
+  { id: 'cost', group: 'Team', label: 'Models & cost', detail: 'Model, tokens and price per phase', icon: '<path d="M12 3v18M16.5 7.5C16 6 14 5.500 12 5.500c-2.500 0-4.500 1.200-4.500 3.200 0 4.300 9 2.300 9 6.600 0 2-2 3.200-4.500 3.200-2.200 0-4.200-.8-4.700-2.500"/>', render: main => renderCostView(main) },
+  { id: 'ontology', group: 'Knowledge', label: 'Ontology', detail: 'How the code in every repo connects', icon: '<circle cx="5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.3 11l8.4-4.8M7.3 13l8.4 4.8"/>', render: main => renderOntologyView(main) },
+  { id: 'code', group: 'Knowledge', label: 'Code', detail: 'Search every repo, see what uses what, open the editor', icon: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/>', render: main => renderCodeView(main) },
+  { id: 'editor', group: 'Knowledge', label: 'Editor', detail: 'VS Code for every repo and ticket folder', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 9h5M13 13h3"/>', render: () => renderEditorView() },
+  { id: 'repos', group: 'Knowledge', label: 'Repos & context', detail: 'Which repos the team can read, and how much of their code is indexed', icon: '<path d="M4 7l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4"/>', render: main => renderReposView(main) },
+  { id: 'learning', group: 'Knowledge', label: 'Learning & memory', detail: 'Teach the team, lessons, feedback', icon: '<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>', render: main => renderLearningView(main) },
+];
+const routeHash = r => r.hash || r.id;
+
+function applyHash() {
+  const [first, second, ...rest] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const route = ROUTES.find(r => routeHash(r) === (first || 'home'));
+  if (route) { ui.view = route.id; ui.key = null; if (route.id === 'ontology') ui.ontoNode = second ? [second, ...rest].join('/') : null; if (route.id === 'code') ui.codeAt = second && rest.length ? { repo: second, path: rest.join('/').replace(/:\d+$/, ''), line: Number((rest.join('/').match(/:(\d+)$/) || [])[1]) || 1 } : null; }
+  else { ui.view = 'tickets'; ui.key = first; if (second) ui.tab = second; }
+}
+applyHash();
+
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const setHash = () => { history.replaceState(null, '', '#' + (ui.view === 'tickets' && ui.key ? ui.key + '/' + ui.tab : ui.view === 'ontology' && ui.ontoNode ? 'ontology/' + encodeURIComponent(ui.ontoNode) : ui.view === 'code' && ui.codeAt ? codeHref(ui.codeAt.repo, ui.codeAt.path, ui.codeAt.line).slice(1) : routeHash(ROUTES.find(r => r.id === ui.view)))); };
+
+function ago(ms) {
+  if (!ms) return '';
+  const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (s < 60) return s + 's ago';
+  if (s < 3600) return Math.round(s / 60) + 'm ago';
+  if (s < 86400) return Math.round(s / 3600) + 'h ago';
+  return Math.round(s / 86400) + 'd ago';
+}
+
+function duration(from, to) {
+  if (!from) return '';
+  const s = Math.max(0, Math.round(((to || Date.now()) - from) / 1000));
+  return s < 60 ? s + 's' : s < 3600 ? Math.floor(s / 60) + 'm ' + (s % 60) + 's' : Math.floor(s / 3600) + 'h ' + Math.floor((s % 3600) / 60) + 'm';
+}
+
+function inline(text) {
+  return esc(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+}
+
+function diffRows(lines) {
+  let oldNo = null;
+  let newNo = null;
+  let adds = 0;
+  let dels = 0;
+  const cells = (o, n, sign, body, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="n">' + (o ?? '') + '</td><td class="n">' + (n ?? '') + '</td><td class="s">' + sign + '</td><td>' + esc(body) + '</td></tr>';
+  const rows = lines.map(line => {
+    const hunk = line.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+    if (/^@@/.test(line)) {
+      oldNo = hunk ? +hunk[1] : null;
+      newNo = hunk ? +hunk[2] : null;
+      return '<tr class="hunk"><td class="n"></td><td class="n"></td><td colspan="2">' + esc(line) + '</td></tr>';
+    }
+    if (/^\\ No newline/.test(line)) return '<tr class="meta"><td class="n"></td><td class="n"></td><td colspan="2">' + esc(line) + '</td></tr>';
+    const sign = line[0];
+    const body = line.slice(1);
+    if (sign === '+') { adds++; const n = newNo; if (newNo !== null) newNo++; return cells('', n, '+', body, 'add'); }
+    if (sign === '-') { dels++; const o = oldNo; if (oldNo !== null) oldNo++; return cells(o, '', '−', body, 'del'); }
+    const o = oldNo;
+    const n = newNo;
+    if (oldNo !== null) oldNo++;
+    if (newNo !== null) newNo++;
+    return cells(o, n, '', sign === ' ' ? body : line, '');
+  });
+  return { html: '<table class="diff">' + rows.join('') + '</table>', adds, dels };
+}
+
+function wordMarks(before, after) {
+  let start = 0;
+  while (start < before.length && start < after.length && before[start] === after[start]) start++;
+  let endB = before.length;
+  let endA = after.length;
+  while (endB > start && endA > start && before[endB - 1] === after[endA - 1]) { endB--; endA--; }
+  const mark = (text, from, to, cls) => esc(text.slice(0, from)) + (to > from ? '<mark class="' + cls + '">' + esc(text.slice(from, to)) + '</mark>' : '') + esc(text.slice(to));
+  return [mark(before, start, endB, 'w-del'), mark(after, start, endA, 'w-add')];
+}
+
+function splitRows(lines) {
+  let oldNo = null;
+  let newNo = null;
+  let adds = 0;
+  let dels = 0;
+  let removed = [];
+  let added = [];
+  const out = [];
+  const side = (item, cls, html) => item
+    ? '<td class="n ' + cls + '">' + (item.no ?? '') + '</td><td class="c ' + cls + '">' + html + '</td>'
+    : '<td class="n e"></td><td class="c e"></td>';
+  const flush = () => {
+    const count = Math.max(removed.length, added.length);
+    for (let k = 0; k < count; k++) {
+      const d = removed[k];
+      const a = added[k];
+      const [left, right] = d && a ? wordMarks(d.text, a.text) : [d ? esc(d.text) : '', a ? esc(a.text) : ''];
+      out.push('<tr>' + side(d, 'del', left) + side(a, 'add', right) + '</tr>');
+    }
+    removed = [];
+    added = [];
+  };
+  for (const line of lines) {
+    if (/^@@/.test(line)) {
+      flush();
+      const hunk = line.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+      oldNo = hunk ? +hunk[1] : null;
+      newNo = hunk ? +hunk[2] : null;
+      out.push('<tr class="hunk"><td colspan="4">' + esc(line) + '</td></tr>');
+      continue;
+    }
+    if (/^\\ No newline/.test(line)) { flush(); out.push('<tr class="meta"><td colspan="4">' + esc(line) + '</td></tr>'); continue; }
+    const sign = line[0];
+    const body = line.slice(1);
+    if (sign === '-') { dels++; removed.push({ no: oldNo, text: body }); if (oldNo !== null) oldNo++; continue; }
+    if (sign === '+') { adds++; added.push({ no: newNo, text: body }); if (newNo !== null) newNo++; continue; }
+    flush();
+    const text = sign === ' ' ? body : line;
+    out.push('<tr>' + side({ no: oldNo }, '', esc(text)) + side({ no: newNo }, '', esc(text)) + '</tr>');
+    if (oldNo !== null) oldNo++;
+    if (newNo !== null) newNo++;
+  }
+  flush();
+  return { html: '<table class="diff split"><colgroup><col style="width:48px"><col><col style="width:48px"><col></colgroup>' + out.join('') + '</table>', adds, dels };
+}
+
+function diffModeToggle() {
+  return '<span class="seg"><button data-mode="split" class="' + (ui.diffMode === 'split' ? 'on' : '') + '">Split</button><button data-mode="unified" class="' + (ui.diffMode === 'unified' ? 'on' : '') + '">Unified</button></span>';
+}
+
+function diffFile(name, lines, id, tag) {
+  const { html, adds, dels } = ui.diffMode === 'split' ? splitRows(lines) : diffRows(lines);
+  return '<details class="diff-file" open data-id="' + esc(id) + '"><summary>' + esc(name) + (tag ? ' <span class="tag">' + esc(tag) + '</span>' : '')
+    + '<span class="stat"><span class="a">+' + adds + '</span><span class="d">−' + dels + '</span></span></summary>' + html + '</details>';
+}
+
+function unifiedDiff(text, idPrefix) {
+  const files = [];
+  let current = null;
+  for (const line of text.replace(/\r/g, '').split('\n')) {
+    const start = line.match(/^diff --git a\/(.+?) b\/(.+)$/);
+    if (start) { current = { name: start[2], lines: [], tag: '' }; files.push(current); continue; }
+    if (!current) continue;
+    if (/^new file/.test(line)) { current.tag = 'new'; continue; }
+    if (/^deleted file/.test(line)) { current.tag = 'deleted'; continue; }
+    if (/^(index |similarity|rename |old mode|new mode|--- |\+\+\+ )/.test(line)) continue;
+    current.lines.push(line);
+  }
+  return files.map((f, i) => {
+    while (f.lines.length && f.lines[f.lines.length - 1] === '') f.lines.pop();
+    return diffFile(f.name, f.lines, idPrefix + i, f.tag);
+  });
+}
+
+function markdown(src, idPrefix) {
+  const lines = src.replace(/\r/g, '').split('\n');
+  const out = [];
+  let lastHeading = '';
+  let block = 0;
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    const fence = line.match(/^```(\w*)/);
+    if (fence) {
+      const code = [];
+      i++;
+      while (i < lines.length && !/^```/.test(lines[i])) code.push(lines[i++]);
+      i++;
+      if (fence[1] === 'diff') {
+        const plusPath = (code.find(l => /^\+\+\+ b\//.test(l)) || '').replace(/^\+\+\+ b\//, '');
+        const isNew = code.some(l => /^--- \/dev\/null/.test(l));
+        out.push(diffFile(plusPath || lastHeading || 'change', code.filter(l => !/^(--- |\+\+\+ )/.test(l)), idPrefix + '-' + (block++), isNew ? 'new' : ''));
+      } else {
+        out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>');
+      }
+      continue;
+    }
+    const heading = line.match(/^(#{1,4})\s+(.*)$/);
+    if (heading) { lastHeading = heading[2].replace(/`/g, ''); out.push('<h' + heading[1].length + '>' + inline(heading[2]) + '</h' + heading[1].length + '>'); i++; continue; }
+    if (/^\s*\|/.test(line)) {
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = row => row.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const body = rows.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r));
+      out.push('<table>' + body.map((r, n) => '<tr>' + cells(r).map(c => (n === 0 ? '<th>' : '<td>') + inline(c) + (n === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</table>');
+      continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*([-*]|\d+\.)\s+/, ''));
+      out.push('<ul>' + items.map(it => '<li>' + inline(it) + '</li>').join('') + '</ul>');
+      continue;
+    }
+    if (line.trim()) out.push('<p>' + inline(line) + '</p>');
+    i++;
+  }
+  return '<div class="md">' + out.join('\n') + '</div>';
+}
+
+async function loadFile(key, name, mtime) {
+  const id = key + '/' + name;
+  const hit = cache.files[id];
+  if (hit && hit.mtime === mtime) return hit.text;
+  const res = await fetch('/api/file?key=' + encodeURIComponent(key) + '&name=' + encodeURIComponent(name));
+  let text = res.ok ? await res.text() : '';
+  if (name.endsWith('.json')) { try { text = JSON.stringify(JSON.parse(text), null, 2); } catch (e) { /* keep raw */ } }
+  cache.files[id] = { mtime, text };
+  return text;
+}
+
+async function loadCodeDiff(key, force) {
+  const hit = cache.codeDiff[key];
+  if (!force && hit && Date.now() - hit.at < CODE_DIFF_REFRESH_MS) return hit.value;
+  const res = await fetch('/api/diff?key=' + encodeURIComponent(key));
+  const value = await res.json();
+  cache.codeDiff[key] = { at: Date.now(), value };
+  return value;
+}
+
+function stepIndex(ticket, runs) {
+  const awaiting = ticket.state && ticket.state.awaiting;
+  if (awaiting in GATE_STEP) return GATE_STEP[awaiting];
+  const stage = ticket.state && ticket.state.stage;
+  if (stage === 'queued') return -1;
+  if (stage in STAGE_STEP) return STAGE_STEP[stage];
+  return runs.some(r => r.kind === 'build') ? 2 : 0;
+}
+
+const modelName = id => id.replace(/^claude-/, '').replace(/^([a-z]+)-(\d+)-(\d+).*$/, (_, n, a, b) => n[0].toUpperCase() + n.slice(1) + ' ' + a + '.' + b);
+const tokenText = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
+const money = c => c === null ? 'no price' : c > 0 && c < 0.01 ? '<$0.01' : '$' + c.toFixed(2);
+
+function sumUsage(agents) {
+  const total = { tokens: 0, input: 0, write: 0, read: 0, output: 0, cost: 0, models: [] };
+  agents.forEach(a => Object.entries(a.usage || {}).forEach(([model, u]) => {
+    ['input', 'write', 'read', 'output'].forEach(k => { total[k] += u[k]; total.tokens += u[k]; });
+    total.cost = total.cost === null || u.cost === null ? null : total.cost + u.cost;
+    if (!total.models.includes(model)) total.models.push(model);
+  }));
+  return total;
+}
+
+const usageLine = agents => { const u = sumUsage(agents); return u.models.length ? u.models.map(modelName).join(' + ') + ' · ' + tokenText(u.tokens) + ' tokens · ' + money(u.cost) : ''; };
+const runAgents = run => run.phases.flatMap(ph => ph.agents.map(a => ({ ...a, phaseTitle: ph.title })));
+
+function agentCard(agent) {
+  const end = agent.status === 'running' ? null : agent.lastAt;
+  const result = agent.result && agent.result.length
+    ? '<details data-id="r-' + esc(agent.id) + '"><summary>result</summary><table>' + agent.result.map(([k, v]) => '<tr><td>' + esc(k) + '</td><td>' + esc(v) + '</td></tr>').join('') + '</table></details>'
+    : '';
+  return '<div class="agent ' + esc(agent.status) + '"><div class="name"><span class="dot"></span>' + esc(agent.label) + '</div>'
+    + '<div class="stats">' + esc(agent.status) + ' · ' + duration(agent.firstAt, end) + ' · ' + (agent.toolCalls || 0) + ' tool calls · ' + ago(agent.lastAt) + '</div>'
+    + (usageLine([agent]) ? '<div class="stats"><b style="font-weight:600">' + esc(usageLine([agent])) + '</b></div>' : '')
+    + (agent.lastTool ? '<div class="tool">' + esc(agent.lastTool.name) + (agent.lastTool.target ? ': ' + esc(agent.lastTool.target) : '') + '</div>' : '')
+    + (agent.lastText && agent.status === 'running' ? '<div class="said">' + esc(agent.lastText) + '</div>' : '')
+    + result + '</div>';
+}
+
+const clock = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+function phaseStates(run) {
+  const segs = run.phases.filter(p => p.title !== 'Other');
+  return segs.map((p, i) => {
+    const hasAgents = p.agents.length > 0;
+    const laterStarted = segs.slice(i + 1).some(q => q.agents.length > 0);
+    if (p.agents.some(a => a.status === 'running')) return { title: p.title, state: 'active' };
+    if (hasAgents && p.agents.some(a => a.status === 'failed') && !p.agents.some(a => a.status === 'done')) return { title: p.title, state: 'failed' };
+    if (hasAgents && (laterStarted || run.status !== 'running')) return { title: p.title, state: 'done' };
+    if (hasAgents) return { title: p.title, state: 'active' };
+    return { title: p.title, state: run.status === 'running' ? 'waiting' : 'skipped' };
+  });
+}
+
+function progressCard(run, withFeed) {
+  const states = phaseStates(run);
+  const done = states.filter(s => s.state === 'done').length;
+  const active = states.find(s => s.state === 'active');
+  const running = run.status === 'running';
+  const pct = running ? Math.min(99, Math.round(((done + (active ? 0.5 : 0)) / states.length) * 100)) : 100;
+  const latest = (run.activity || [])[0];
+  const status = running
+    ? (active ? active.title + ' in progress' : 'Starting') + (latest ? ' · ' + latest.agent : '')
+    : run.status === 'finished' ? 'Finished' : run.status;
+  const feed = withFeed ? activityFeed(run, running) : '';
+  return '<div class="card progress"><div class="progress-head"><b>' + (run.kind === 'plan' ? 'Plan workflow' : 'Build workflow') + '</b>'
+    + '<span class="progress-pct">' + pct + '%</span><span class="muted">' + esc(status) + ' · ' + duration(run.startedAt, running ? null : run.updatedAt) + (running ? '' : ' total') + '</span>'
+    + (running ? '<span class="live-dot"><span class="pulse"></span>live</span>' : '') + '</div>'
+    + '<div class="pbar" style="grid-template-columns:repeat(' + states.length + ',1fr)">' + states.map(s => '<span class="pseg ' + s.state + '" title="' + esc(s.title + ': ' + s.state) + '"></span>').join('') + '</div>'
+    + '<div class="plabels" style="grid-template-columns:repeat(' + states.length + ',1fr)">' + states.map(s => '<span class="' + s.state + '">' + (s.state === 'done' ? '✓ ' : '') + esc(s.title) + '</span>').join('') + '</div>'
+    + feed + '</div>';
+}
+
+function activityFeed(run, open) {
+  const rows = (run.activity || []).slice(0, open ? 25 : 60).map(e => '<div class="feed-row' + (e.kind === 'note' ? ' note' : '') + '"><span class="feed-time">' + clock(e.at) + '</span><span class="feed-agent">' + esc(e.agent) + '</span><span class="feed-text">' + esc(e.text) + '</span></div>').join('');
+  if (!rows) return '';
+  return '<details class="feed" data-id="feed-' + esc(run.runId) + '"' + (open ? ' open' : '') + '><summary>' + (open ? 'Under the hood, live' : 'What happened under the hood') + '</summary><div class="feed-list">' + rows + '</div></details>';
+}
+
+function waitingCard(mode) {
+  const label = { build: 'build', replan: 'new plan', start: 'plan' }[mode] || 'request';
+  return '<div class="card progress"><div class="progress-head"><b>Waiting for the team</b><span class="muted">The ' + esc(label) + ' request is queued; it starts as soon as the Claude Code session picks it up.</span></div><div class="pbar indeterminate"><span class="pseg active"></span></div></div>';
+}
+
+function runningNow() {
+  const running = data.runs.filter(r => r.status === 'running');
+  const queued = data.tickets.filter(t => t.requests && t.requests.flow && !running.some(r => r.key === t.key));
+  if (!running.length && !queued.length) return '';
+  return '<h2 class="section">Running now</h2>'
+    + running.map(r => '<a class="run-link" href="#' + esc(r.key || '') + '/overview">' + '<span class="run-key">' + esc(r.key || r.runId) + '</span>' + progressCard(r, false) + '</a>').join('')
+    + queued.map(t => '<a class="run-link" href="#' + esc(t.key) + '/overview"><span class="run-key">' + esc(t.key) + '</span>' + waitingCard(t.requests.flow) + '</a>').join('');
+}
+
+function runCard(run) {
+  const cls = run.status === 'running' ? 'running' : run.status === 'stalled' ? 'stalled' : run.status.includes('failure') ? 'failures' : 'finished';
+  return '<div class="card"><div class="run-head"><strong>' + (run.kind === 'plan' ? 'Plan workflow' : 'Build workflow') + '</strong><span class="badge ' + cls + '">' + esc(run.status) + '</span>'
+    + '<span class="meta">' + esc(run.runId) + ' · ' + duration(run.startedAt, run.status === 'running' ? null : run.updatedAt) + ' · ' + esc(usageLine(runAgents(run))) + ' · updated ' + ago(run.updatedAt) + '</span></div>'
+    + '<div class="phases">' + run.phases.map(p => '<div class="phase"><h4><span>' + esc(p.title) + '</span><span>' + (p.agents.length ? money(sumUsage(p.agents).cost) + ' · ' : '') + p.agents.length + '</span></h4>'
+      + (p.agents.length ? p.agents.map(agentCard).join('') : '<div class="waiting">' + (run.status === 'running' ? 'waiting' : 'not run') + '</div>') + '</div>').join('') + '</div></div>';
+}
+
+function reviewGatePanel(ticket) {
+  const sent = ticket.decisions && ticket.decisions.review;
+  if (sent) {
+    return '<div class="gate sent"><div class="gate-title">PR review: you chose ' + esc(sent.decision) + (sent.threads && sent.threads.length ? ' (' + sent.threads.length + ' comments)' : '') + ' ' + ago(Date.parse(sent.at)) + '</div>'
+      + '<div class="gate-help">Claude fixes, tests, pushes and replies on the threads in the chat session.</div>' + (sent.notes ? '<div class="notes">' + esc(sent.notes) + '</div>' : '') + '</div>';
+  }
+  const open = ticket.pr ? ticket.pr.unresolved : 0;
+  return '<div class="gate"><div class="gate-title">PR review: ' + open + ' unresolved comment' + (open === 1 ? '' : 's') + ' on <a href="' + esc(ticket.pr && ticket.pr.url) + '" target="_blank" rel="noreferrer">#' + esc(ticket.pr && ticket.pr.number) + '</a></div>'
+    + '<div class="gate-help">Fix applies the changes, runs tests, lint and tsc, then commits, pushes and replies on each thread (fixed ones get resolved). Nothing is pushed if a check fails. Pick comments in the PR comments tab, or fix them all.</div>'
+    + '<textarea id="gate-notes" placeholder="Extra guidance for the fixes (optional).">' + esc(ui.gateNotes) + '</textarea>'
+    + '<div class="gate-actions"><button class="btn approve" data-decision="fix" data-scope="all">Fix all (' + open + ')</button>'
+    + '<button class="btn change" data-decision="fix" data-scope="selected">Fix selected (' + ui.selectedThreads.size + ')</button>'
+    + '<button class="btn stop" data-decision="stop">Not now</button><span id="gate-msg"></span></div></div>';
+}
+
+function nextStepPanel(ticket) {
+  const stage = ticket.state && ticket.state.stage;
+  if (ticket.state && ticket.state.awaiting) return '';
+  const flow = ticket.requests && ticket.requests.flow;
+  if (flow) {
+    const label = { build: 'Starting the build', replan: 'Rewriting the plan with your notes', start: 'Starting the plan' }[flow] || 'Working';
+    return '<div class="gate sent"><div class="gate-title">' + label + '</div><div class="gate-help">The team picks this up while a Claude Code session is open; progress shows in Overview.</div></div>';
+  }
+  const live = data.runs.find(r => r.key === ticket.key && r.status === 'running');
+  if (live) {
+    return '<div class="gate sent"><div class="gate-title">' + (live.kind === 'plan' ? 'Planning' : 'Building') + ' now</div><div class="gate-help">Progress shows below; the ' + (live.kind === 'plan' ? 'plan' : 'PR') + ' gate opens here when the team is done.</div></div>';
+  }
+  if (stage === 'planned') {
+    return '<div class="gate next"><div class="gate-title">Plan is ready</div>'
+      + '<div class="gate-help">Check <a href="#' + esc(ticket.key) + '/plan">Plan changes</a> and the plan, then approve to start the build, or write what to change. Nothing is pushed until the PR gate.</div>'
+      + '<textarea id="next-notes" placeholder="What should change in the plan? (only for Change plan)">' + esc(ui.nextNotes) + '</textarea>'
+      + '<div class="gate-actions"><button class="btn approve" data-next="build">Approve and start build</button><button class="btn change" data-next="replan">Change plan</button><span id="next-msg"></span></div></div>';
+  }
+  if (stage === 'approved') {
+    return '<div class="gate next"><div class="gate-title">Plan approved; the build has not started</div>'
+      + '<div class="gate-help">The team writes the code on branch ' + esc(ticket.state.branch || ticket.key) + (ticket.state.repo ? ' in ' + esc(ticket.state.repo.split('/').slice(-2).join('/')) : '') + ', reviews and tests it, then stops at the PR gate.</div>'
+      + '<div class="gate-actions"><button class="btn approve" data-next="build">Start build</button><span id="next-msg"></span></div></div>';
+  }
+  if (stage === 'queued') {
+    return '<div class="gate next"><div class="gate-title">In the queue</div><div class="gate-help">Start the plan: the team reads the ticket, researches the code and writes a plan for you to approve.</div>'
+      + '<div class="gate-actions"><button class="btn approve" data-next="start">Start plan</button><span id="next-msg"></span></div></div>';
+  }
+  return '';
+}
+
+async function sendNextStep(ticket, mode) {
+  const msg = document.getElementById('next-msg');
+  const notes = ui.nextNotes.trim();
+  if (mode === 'replan' && !notes) { msg.textContent = 'Write what should change first.'; return; }
+  const ask = {
+    build: (ticket.state.stage === 'planned' ? 'Approve the plan and start' : 'Start') + ' the build for ' + ticket.key + '? Nothing is pushed until you approve the PR gate.',
+    replan: 'Rewrite the plan for ' + ticket.key + ' with your notes?',
+    start: 'Start the plan for ' + ticket.key + '?',
+  }[mode];
+  if (!await confirmModal(ask)) return;
+  try {
+    const res = await fetch('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: TOKEN, key: ticket.key, mode, text: notes }) });
+    const text = await res.text();
+    if (!res.ok) throw new Error(text);
+    ui.nextNotes = '';
+    toast(ticket.key + ': sent to the team (' + mode + '). The card shows progress.');
+    await poll.once();
+  } catch (e) {
+    msg.textContent = 'Not sent: ' + e.message;
+    toast(ticket.key + ': not sent: ' + e.message, true);
+  }
+}
+
+function latestRound(ticket, prefix) {
+  const rounds = ticket.artifacts.map(a => a.name.match(new RegExp('^' + prefix + '-(\\d+)\\.md$'))).filter(Boolean).map(m => +m[1]);
+  return rounds.length ? Math.max(...rounds) : 0;
+}
+
+function qaGatePanel(ticket) {
+  const sent = ticket.decisions && ticket.decisions.qa;
+  if (sent) {
+    return '<div class="gate sent"><div class="gate-title">QA comment: you chose ' + esc(sent.decision) + ' ' + ago(Date.parse(sent.at)) + '</div>'
+      + '<div class="gate-help">Claude continues in the chat session.</div>' + (sent.notes ? '<div class="notes">' + esc(sent.notes) + '</div>' : '') + '</div>';
+  }
+  return '<div class="gate"><div class="gate-title">New QA comment on <a href="' + esc(JIRA_URL) + '/browse/' + esc(ticket.key) + '" target="_blank" rel="noreferrer">' + esc(ticket.key) + '</a>: triage is ready</div>'
+    + '<div class="gate-help">Read the triage and the reply draft in the QA comments tab. Fix starts a fix round (implementer, tester, commit and push) and then shows an updated reply. Post reply puts the draft on the Jira ticket as a comment from your account.</div>'
+    + '<textarea id="gate-notes" placeholder="Notes for the fix or the reply (optional).">' + esc(ui.gateNotes) + '</textarea>'
+    + '<div class="gate-actions"><button class="btn approve" data-decision="fix">Fix</button><button class="btn plain" data-decision="reply">Post reply</button>'
+    + '<button class="btn stop" data-decision="ignore">Ignore</button><span id="gate-msg"></span></div></div>';
+}
+
+function gatePanel(ticket) {
+  const gate = ticket.state && ticket.state.awaiting;
+  if (!(gate in GATE_STEP)) return '';
+  if (gate === 'review') return reviewGatePanel(ticket);
+  if (gate === 'qa') return qaGatePanel(ticket);
+  if (gate === 'ship') return shipGatePanel(ticket);
+  const title = gate === 'plan' ? 'Plan gate' : 'PR gate';
+  const sent = ticket.decisions && ticket.decisions[gate];
+  if (sent) {
+    return '<div class="gate sent"><div class="gate-title">' + title + ': you chose ' + esc(sent.decision) + ' ' + ago(Date.parse(sent.at)) + '</div>'
+      + '<div class="gate-help">Claude picks it up in the chat session.</div>' + (sent.notes ? '<div class="notes">' + esc(sent.notes) + '</div>' : '') + '</div>';
+  }
+  const help = gate === 'plan'
+    ? 'Check the Plan changes tab (diff preview) and plan.md, then decide. Change reruns the plan with your notes.'
+    : 'Check the Code diff tab, summary.md and pr.md. Approve commits, pushes the branch and opens the PR against __BASE_BRANCH__.';
+  return '<div class="gate"><div class="gate-title">' + title + ': waiting for your decision</div><div class="gate-help">' + esc(help) + '</div>'
+    + '<textarea id="gate-notes" placeholder="What should change? Needed for Change, optional otherwise.">' + esc(ui.gateNotes) + '</textarea>'
+    + '<div class="gate-actions"><button class="btn approve" data-decision="approve">' + (gate === 'plan' ? 'Approve plan' : 'Approve and open PR') + '</button>'
+    + '<button class="btn change" data-decision="change">Change</button><button class="btn stop" data-decision="stop">Stop</button><span id="gate-msg"></span></div></div>';
+}
+
+function shipGatePanel(ticket) {
+  const sent = ticket.decisions && ticket.decisions.ship;
+  if (sent) {
+    return '<div class="gate sent"><div class="gate-title">Ship paused: you chose ' + esc(sent.decision === 'approve' ? 'continue' : sent.decision) + ' ' + ago(Date.parse(sent.at)) + '</div><div class="gate-help">Claude picks it up in the chat session.</div></div>';
+  }
+  const reason = (ticket.state && ticket.state.shipBlocked) || 'Shipping stopped and needs your decision.';
+  const details = ticket.artifacts.some(a => a.name === 'ship-blocked.md') ? ' Details: Files tab, ship-blocked.md.' : '';
+  return '<div class="gate"><div class="gate-title">Ship paused: waiting for your decision</div><div class="gate-help">' + esc(reason + details) + '</div>'
+    + '<div class="gate-actions"><button class="btn approve" data-decision="approve">Continue and open PR</button>'
+    + '<button class="btn stop" data-decision="stop">Stop</button><span id="gate-msg"></span></div></div>';
+}
+
+async function sendDecision(key, gate, decision, threads) {
+  const msg = document.getElementById('gate-msg');
+  const notes = ui.gateNotes.trim();
+  if (decision === 'change' && !notes) { msg.textContent = 'Write what should change first.'; return; }
+  if (gate === 'review' && decision === 'fix' && !(threads && threads.length)) { msg.textContent = 'Pick at least one comment in the PR comments tab.'; return; }
+  if (gate === 'review' && decision === 'fix' && !await confirmModal('Fix ' + threads.length + ' comment(s) on ' + key + ', then commit, push and reply on the threads?')) return;
+  if (gate === 'qa' && decision === 'fix' && !await confirmModal('Start a fix round for the QA comment on ' + key + ' (commit and push)?')) return;
+  if (gate === 'qa' && decision === 'reply' && !await confirmModal('Post the reply draft on ' + key + ' in Jira as you?')) return;
+  if (gate === 'ship' && decision === 'approve' && !await confirmModal('Continue shipping ' + key + ' as ship-blocked.md describes: commit, push and open the PR?')) return;
+  if (gate === 'pr' && decision === 'approve' && !await confirmModal('This commits, pushes ' + key + ' and opens the PR against __BASE_BRANCH__. Continue?')) return;
+  if (decision === 'stop' && !await confirmModal('Stop ' + key + ' at the ' + gate + ' gate?')) return;
+  document.querySelectorAll('.gate .btn[data-decision]').forEach(b => { b.disabled = true; });
+  try {
+    const res = await fetch('/api/decision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: TOKEN, key, gate, decision, notes, threads: threads || [] }) });
+    const text = await res.text();
+    if (!res.ok) throw new Error(text);
+    ui.gateNotes = '';
+    ui.selectedThreads = new Set();
+    msg.textContent = 'Sent. Claude continues in the chat session.';
+    toast(key + ': ' + decision + ' sent. Claude continues in the chat session.');
+  } catch (e) {
+    msg.textContent = 'Not sent: ' + e.message;
+    toast(key + ': not sent: ' + e.message, true);
+    document.querySelectorAll('.gate .btn[data-decision]').forEach(b => { b.disabled = false; });
+  }
+}
+
+let sidebarHtml = '';
+function renderSidebar() {
+  const collapsed = localStorage.getItem('jt-sidebar') === 'collapsed';
+  document.querySelector('.layout').classList.toggle('collapsed', collapsed);
+  const open = ui.view === 'tickets' && ui.key;
+  let group = '';
+  const html = ROUTES.map(r => {
+    const n = r.count ? r.count() : 0;
+    const head = r.group === group ? '' : '<div class="side-group">' + esc(r.group) + '</div>';
+    group = r.group;
+    const on = r.id === ui.view;
+    return head + '<a class="side-link' + (on ? ' on' : '') + '" href="#' + routeHash(r) + '" title="' + esc(r.label + ': ' + r.detail) + '"' + (on ? ' aria-current="page"' : '') + '>'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true">' + r.icon + '</svg><span class="s-label">' + esc(r.label) + '</span>'
+      + (n ? '<span class="s-count' + (r.hot ? ' hot' : '') + '">' + n + '</span>' : '') + '<span class="s-detail">' + esc(r.detail) + '</span></a>'
+      + (r.id === 'tickets' && open ? '<a class="side-sub" href="#' + esc(ui.key) + '/' + esc(ui.tab) + '">' + esc(ui.key) + '</a>' : '');
+  }).join('') + '<button type="button" class="side-toggle" id="side-toggle" aria-expanded="' + !collapsed + '" aria-label="' + (collapsed ? 'Expand' : 'Collapse') + ' sidebar">' + (collapsed ? '»' : '« Collapse') + '</button>';
+  if (html === sidebarHtml) return;
+  sidebarHtml = html;
+  document.getElementById('sidebar').innerHTML = html;
+  document.getElementById('side-toggle').onclick = () => { localStorage.setItem('jt-sidebar', collapsed ? 'open' : 'collapsed'); renderSidebar(); document.getElementById('side-toggle').focus(); };
+}
+
+const pageHead = id => { const r = ROUTES.find(x => x.id === id); return '<div class="page-head"><h2>' + esc(r.label) + '</h2><p>' + esc(r.detail) + '</p></div>'; };
+
+function renderGatesView(main) {
+  const waiting = data.tickets.filter(isWaiting);
+  main.innerHTML = pageHead('gates') + (waiting.length ? '<div class="gate-cards">' + waiting.map(t => boardCard(t, [])).join('') + '</div>' : '<div class="empty">Nothing needs a decision right now.</div>');
+  main.querySelectorAll('.kcard').forEach(el => el.onclick = () => { location.hash = el.dataset.key + '/overview'; });
+}
+
+function renderRunsView(main) {
+  const runs = data.runs.slice().sort((x, y) => (y.status === 'running') - (x.status === 'running') || (y.startedAt || 0) - (x.startedAt || 0));
+  main.innerHTML = pageHead('runs') + (runs.length
+    ? '<div class="card"><table class="list"><tr><th>Ticket</th><th>Workflow</th><th>Status</th><th>Agents</th><th>Tokens</th><th>Cost</th><th>Took</th><th>Updated</th></tr>' + runs.map(r => '<tr><td>' + (r.key ? '<a href="#' + esc(r.key) + '/overview">' + esc(r.key) + '</a>' : '<span class="muted">not linked</span>') + '</td><td>' + esc(r.kind) + '</td><td><span class="pill ' + esc(r.status) + '">' + esc(r.status) + '</span></td><td>' + runAgents(r).length + '</td><td>' + tokenText(sumUsage(runAgents(r)).tokens) + '</td><td>' + money(sumUsage(runAgents(r)).cost) + '</td><td>' + duration(r.startedAt, r.status === 'running' ? null : r.updatedAt) + '</td><td>' + ago(r.updatedAt) + '</td></tr>').join('') + '</table></div>'
+    : '<div class="empty">No workflow runs yet.</div>');
+}
+
+const COST_DAYS = [['', 'All time'], ['7', 'Last 7 days'], ['1', 'Last 24 hours']];
+const byCost = (a, b) => (b.u.cost || 0) - (a.u.cost || 0);
+
+function groupUsage(agents, keyOf) {
+  const groups = new Map();
+  agents.forEach(a => { const k = keyOf(a); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(a); });
+  return [...groups].map(([key, list]) => ({ key, list, u: sumUsage(list) }));
+}
+
+function costTable(first, rows, total, extra) {
+  const share = u => total && u.cost !== null ? Math.round(u.cost / total * 100) + '%' : '';
+  return '<table class="list num"><tr><th>' + first + '</th><th>Model</th><th>Agents</th><th>New input</th><th>Cached</th><th>Output</th><th>Cost</th><th>Share</th></tr>'
+    + rows.map(r => '<tr><td>' + (extra ? extra(r) : esc(r.key)) + '</td><td>' + esc(r.u.models.map(modelName).join(' + ')) + '</td><td>' + r.list.length + '</td><td>' + tokenText(r.u.input + r.u.write) + '</td><td>' + tokenText(r.u.read) + '</td><td>' + tokenText(r.u.output) + '</td><td><b>' + money(r.u.cost) + '</b></td><td>' + share(r.u) + '</td></tr>').join('') + '</table>';
+}
+
+function renderCostView(main) {
+  const since = ui.costDays ? Date.now() - Number(ui.costDays) * 864e5 : 0;
+  const runs = data.runs.filter(r => r.updatedAt >= since);
+  const agents = runs.flatMap(r => runAgents(r).map(a => ({ ...a, key: r.key || 'not linked', step: (r.kind === 'plan' ? 'Plan run' : 'Build run') + ' › ' + a.phaseTitle })));
+  const all = sumUsage(agents);
+  const tickets = groupUsage(agents, a => a.key).sort(byCost);
+  const phases = groupUsage(agents, a => a.step);
+  const order = [...new Set(['plan', 'build'].flatMap(k => runs.filter(r => r.kind === k).flatMap(r => r.phases.map(ph => (k === 'plan' ? 'Plan run' : 'Build run') + ' › ' + ph.title))))];
+  phases.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+  const roles = groupUsage(agents, a => a.label.replace(/^(e2e reviewer): plan r\d+$/, '$1 (plan)').replace(/ (?:plan )?[rtb]\d+$/, '').replace(/: (?:fix|revise) .*$/, ': fixes')).sort(byCost);
+  const perModel = groupUsage(agents.flatMap(a => Object.entries(a.usage || {}).map(([m, u]) => ({ model: m, usage: { [m]: u } }))), a => a.model).sort(byCost);
+  const kpi = (num, label) => '<div class="kpi"><span class="kpi-num">' + num + '</span><span class="kpi-label">' + label + '</span></div>';
+  const card = (title, note, html) => '<div class="card"><b>' + title + '</b>' + (note ? '<div class="muted" style="font-size:12.5px;margin:2px 0 6px">' + note + '</div>' : '') + html + '</div>';
+  main.innerHTML = pageHead('cost')
+    + '<div class="onto-bar"><select id="cost-days" aria-label="Period">' + COST_DAYS.map(([v, l]) => '<option value="' + v + '"' + (v === (ui.costDays || '') ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'
+    + kpi(money(all.cost), 'total') + kpi(tickets.length ? money(all.cost === null ? null : all.cost / tickets.length) : '-', 'per ticket') + kpi(tokenText(all.tokens), 'tokens') + kpi(agents.length, 'agents') + '</div>'
+    + '<div class="hint" style="margin-bottom:14px">Estimated at Claude API list prices (<a href="' + esc(data.pricing.source) + '" target="_blank" rel="noreferrer">checked ' + esc(data.pricing.checked) + '</a>). It is not your bill: a subscription or company plan charges differently. Counts the plan and build workflow agents only, not the main chat or agents started outside a workflow.</div>'
+    + (agents.length ? card('By phase', 'In the order the team works', costTable('Phase', phases, all.cost)) + card('By agent', 'Most expensive first', costTable('Agent', roles, all.cost)) + card('By model', '', costTable('Model', perModel.map(r => ({ ...r, key: modelName(r.key) })), all.cost))
+      + card('By ticket', 'Open a ticket to see every agent', tickets.map(t => '<details data-id="cost-' + esc(t.key) + '"><summary>' + esc(t.key) + ' · <b>' + money(t.u.cost) + '</b> <span class="muted">' + tokenText(t.u.tokens) + ' tokens · ' + t.list.length + ' agents</span></summary>' + costTable('Agent', t.list.slice().sort((a, b) => a.firstAt - b.firstAt).map(a => ({ key: a.phaseTitle + ' › ' + a.label, list: [a], u: sumUsage([a]) })), t.u.cost) + '</details>').join(''))
+      : '<div class="empty">No runs in this period.</div>');
+  document.getElementById('cost-days').onchange = ev => { ui.costDays = ev.target.value; ev.target.blur(); render(); };
+}
+
+const ONTO_LIST_MAX = 150;
+const ONTO_SIDE_MAX = 14;
+let onto = null;
+const ontoHref = id => '#ontology/' + encodeURIComponent(id);
+const clip = (text, n) => text.length > n ? text.slice(0, n - 1) + '…' : text;
+
+async function loadOnto() {
+  if (onto && Date.now() - onto.at < 300000) return;
+  const res = await fetch('/api/ontology');
+  if (!res.ok) throw new Error('Ontology: ' + await res.text());
+  const d = await res.json();
+  const byId = new Map(d.nodes.map(n => [n.id, { ...n, out: [], in: [] }]));
+  d.edges.forEach(e => { if (byId.has(e.from) && byId.has(e.to)) { byId.get(e.from).out.push(e); byId.get(e.to).in.push(e); } });
+  onto = { ...d, byId, at: Date.now() };
+}
+
+function ontoResults() {
+  const q = (ui.ontoQ || '').trim().toLowerCase();
+  const hits = [...onto.byId.values()].filter(n => (!ui.ontoType || n.type === ui.ontoType) && (!ui.ontoRepo || n.repo === ui.ontoRepo || (n.shared || []).includes(ui.ontoRepo)) && (!q || (n.id + ' ' + n.name + ' ' + n.path + ' ' + (n.summary || '')).toLowerCase().includes(q)));
+  hits.sort((a, b) => q ? b.name.toLowerCase().includes(q) - a.name.toLowerCase().includes(q) || (b.in.length + b.out.length) - (a.in.length + a.out.length) : (b.in.length + b.out.length) - (a.in.length + a.out.length));
+  return '<div class="muted" style="padding:4px 10px 8px;font-size:12px">' + hits.length + ' found' + (hits.length > ONTO_LIST_MAX ? ', showing the ' + ONTO_LIST_MAX + ' most connected' : ', most connected first') + '</div>'
+    + hits.slice(0, ONTO_LIST_MAX).map(n => '<a class="onto-item' + (n.id === ui.ontoNode ? ' on' : '') + '" href="' + esc(ontoHref(n.id)) + '"><b>' + esc(n.name) + '</b><small>' + esc(n.type) + ' · ' + (n.shared ? n.shared.map(repoShort).join(', ') : n.type === 'area' ? '' : repoShort(n.repo)) + (n.type === 'area' ? '' : ' · ') + (n.in.length + n.out.length) + ' links</small></a>').join('');
+}
+
+function ontoGraph(n) {
+  const side = (edges, key) => { const ranked = edges.slice().sort((a, b) => (onto.byId.get(a[key]).type === 'test') - (onto.byId.get(b[key]).type === 'test')); return ranked.slice(0, ONTO_SIDE_MAX); };
+  const left = side(n.in, 'from'), right = side(n.out, 'to');
+  const rows = Math.max(left.length, right.length, 3), h = rows * 30 + 34, mid = h / 2 + 8;
+  const col = (edges, key, x, anchor, lineX, midX) => edges.map((e, i) => {
+    const y = mid + (i - (edges.length - 1) / 2) * 30, other = onto.byId.get(e[key]);
+    return '<path d="M' + lineX + ' ' + y + ' C' + (lineX + midX) / 2 + ' ' + y + ' ' + (lineX + midX) / 2 + ' ' + mid + ' ' + midX + ' ' + mid + '"/>'
+      + '<a href="' + esc(ontoHref(other.id)) + '"><title>' + esc(other.type + ': ' + other.name) + '</title><text x="' + x + '" y="' + (y - 1) + '" text-anchor="' + anchor + '">' + esc(clip(other.name, 36)) + '</text></a>'
+      + '<text class="rel" x="' + x + '" y="' + (y + 11) + '" text-anchor="' + anchor + '">' + esc(e.rel) + ' · ' + esc(other.type) + '</text>';
+  }).join('');
+  return '<svg class="onto-svg" viewBox="0 0 900 ' + h + '" role="img" aria-label="Links of ' + esc(n.name) + '">'
+    + '<text class="rel" x="4" y="12">Points here (' + n.in.length + ')</text><text class="rel" x="896" y="12" text-anchor="end">Goes to (' + n.out.length + ')</text>'
+    + col(left, 'from', 4, 'start', 238, 340) + col(right, 'to', 896, 'end', 662, 560)
+    + '<rect x="340" y="' + (mid - 20) + '" width="220" height="40" rx="8" fill="#fff" stroke="#b85042"/><text x="450" y="' + (mid + 4) + '" text-anchor="middle" font-size="13" font-weight="600">' + esc(clip(n.name, 30)) + '</text></svg>';
+}
+
+function ontoDetail(n) {
+  const facts = Object.entries(n.facts || {});
+  const links = (title, edges, key) => edges.length ? '<details data-id="onto-' + key + '"' + (edges.length <= ONTO_SIDE_MAX ? '' : ' open') + '><summary>' + title + ' (' + edges.length + ')</summary><table class="list">' + edges.map(e => '<tr><td>' + esc(e.rel) + '</td><td><a href="' + esc(ontoHref(e[key])) + '">' + esc(onto.byId.get(e[key]).name) + '</a></td><td class="muted">' + (/^[^\s:]+\.\w+:\d+$/.test(e.evidence || '') ? placeLink(onto.byId.get(e.from).repo, e.evidence) : esc(String(e.evidence || '').replace(/^projects\/ui\//, ''))) + '</td></tr>').join('') + '</table></details>' : '';
+  return '<div class="card"><div class="muted" style="font-size:12px"><a href="#ontology">Overview</a> · ' + esc(n.type) + ' · ' + esc(n.shared ? n.shared.map(repoShort).join(', ') : [repoShort(n.repo)].join(', ')) + (n.status && n.status !== 'verified' ? ' · ' + esc(n.status) : '') + '</div><h3 style="margin:4px 0 6px;overflow-wrap:anywhere">' + esc(n.name) + '</h3><p style="margin:0 0 8px">' + esc(n.summary || '') + '</p>'
+    + (n.shared ? '' : n.type === 'area' ? '<code style="overflow-wrap:anywhere">' + esc(n.path) + '</code>' : placeLink(n.repo, n.path + ':' + (n.line || 1))) + '</div>'
+    + (n.uses ? '<div class="card"><b>Where each repo uses it</b><table class="list"><tr><th>Repo</th><th>Files</th><th>Places</th></tr>' + n.uses.map(u => '<tr><td>' + esc(repoShort(u.repo)) + '</td><td>' + u.count + '</td><td>' + u.places.map(p => placeLink(u.repo, p)).join('<br>') + (u.count > u.places.length ? '<br><span class="muted">and ' + (u.count - u.places.length) + ' more files</span>' : '') + '</td></tr>').join('') + '</table></div>' : '')
+    + '<div class="card">' + ontoGraph(n) + '</div>'
+    + (facts.length ? '<div class="card"><b>What we know</b><table class="list">' + facts.map(([k, v]) => '<tr><td>' + esc(k) + '</td><td style="overflow-wrap:anywhere">' + esc(typeof v === 'string' ? v : JSON.stringify(v)) + '</td></tr>').join('') + '</table></div>' : '')
+    + '<div class="card">' + (links('Points here', n.in, 'from') + links('Goes to', n.out, 'to') || 'No links') + '</div>';
+}
+
+function ontoOverview() {
+  const types = [...new Set([...onto.byId.values()].filter(n => n.shared).map(n => n.type))];
+  const shared = (a, b) => [...onto.byId.values()].filter(n => n.shared && n.shared.includes(a) && n.shared.includes(b)).length;
+  const picker = (repo, text) => '<a href="#ontology" data-onto-repo="' + esc(repo) + '">' + esc(text) + '</a>';
+  return '<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><b>Every repo</b><button class="btn mini" id="onto-build">Rebuild map</button></div><div class="muted" style="font-size:12.5px;margin:2px 0 6px">Built from the code on this Mac ' + ago(Date.parse(onto.builtAt)) + '. An area is a folder of related code.</div><table class="list"><tr><th>Repo</th><th>Code files</th><th>Areas</th><th>Links between areas</th><th>Code from</th></tr>' + onto.repos.map(x => '<tr><td>' + picker(x.id, x.short) + '</td><td>' + x.files.toLocaleString() + '</td><td>' + x.areas + '</td><td>' + (x.indexed ? x.links.toLocaleString() : 'not indexed') + '</td><td>' + esc(x.date) + '</td></tr>').join('') + '</table></div>'
+    + '<div class="card"><b>What the repos share</b><div class="muted" style="font-size:12.5px;margin:2px 0 6px">Names that appear exactly the same in two or more repos. Change one of these and check the other repos too.</div><table class="list"><tr><th>Kind</th><th>Shared names</th><th>In 3 or more repos</th></tr>' + types.map(t => { const all = [...onto.byId.values()].filter(n => n.type === t && n.shared); return '<tr><td><a href="#ontology" data-onto-type="' + esc(t) + '">' + esc(t) + '</a></td><td>' + all.length + '</td><td>' + all.filter(n => n.shared.length > 2).length + '</td></tr>'; }).join('') + '</table>'
+    + '<div style="overflow-x:auto;margin-top:12px"><table class="list"><tr><th></th>' + onto.repos.map(x => '<th>' + esc(x.short) + '</th>').join('') + '</tr>' + onto.repos.map(a => '<tr><td>' + esc(a.short) + '</td>' + onto.repos.map(b => '<td>' + (a === b ? '' : shared(a.id, b.id) || '-') + '</td>').join('') + '</tr>').join('') + '</table></div></div>';
+}
+
+const repoShort = id => (onto && onto.repos.find(x => x.id === id) || {}).short || id;
+const codeHref = (repo, file, line) => '#code/' + encodeURIComponent(repo) + '/' + encodeURI(file).replace(/#/g, '%23') + ':' + (line || 1);
+const placeLink = (repo, place) => { const [, file, line] = place.match(/^(.*?)(?::(\d+))?$/); return '<a href="' + esc(codeHref(repo, file, line)) + '" title="Show the code"><code style="overflow-wrap:anywhere">' + esc(place) + '</code></a>'; };
+
+let ontoDrawn = '';
+async function renderOntologyView(main) {
+  await loadOnto();
+  const sig = [onto.at, ui.ontoNode, ui.ontoType, ui.ontoRepo].join('|');
+  if (sig === ontoDrawn && document.getElementById('onto')) return;
+  ontoDrawn = sig;
+  const types = {};
+  onto.nodes.forEach(n => { types[n.type] = (types[n.type] || 0) + 1; });
+  const option = (value, label, on) => '<option value="' + esc(value) + '"' + (on ? ' selected' : '') + '>' + esc(label) + '</option>';
+  const listEl = document.getElementById('onto-results');
+  const listScroll = listEl ? listEl.scrollTop : 0;
+  const node = ui.ontoNode && onto.byId.get(ui.ontoNode);
+  main.innerHTML = '<div id="onto">' + pageHead('ontology')
+    + '<div class="onto-bar"><input id="onto-q" type="search" aria-label="Search the ontology" placeholder="Search a flag, API path, message, component or folder in every repo" value="' + esc(ui.ontoQ || '') + '">'
+    + '<select id="onto-repo" aria-label="Repo">' + option('', 'All repos', !ui.ontoRepo) + onto.repos.map(x => option(x.id, x.short, x.id === ui.ontoRepo)).join('') + '</select>'
+    + '<select id="onto-type" aria-label="Type">' + option('', 'All types', !ui.ontoType) + Object.entries(types).sort((a, b) => b[1] - a[1]).map(([t, n]) => option(t, t + ' (' + n + ')', t === ui.ontoType)).join('') + '</select></div>'
+    + '<div class="onto-grid"><div class="card onto-list" id="onto-results">' + ontoResults() + '</div><div>' + (node ? ontoDetail(node) : (ui.ontoNode ? '<div class="empty">No node with this id.</div>' : '') + ontoOverview()) + '</div></div></div>';
+  document.getElementById('onto-results').scrollTop = listScroll;
+  document.getElementById('onto-q').oninput = ev => { ui.ontoQ = ev.target.value; document.getElementById('onto-results').innerHTML = ontoResults(); };
+  document.getElementById('onto-repo').onchange = ev => { ui.ontoRepo = ev.target.value; render(); };
+  main.querySelectorAll('[data-onto-repo], [data-onto-type]').forEach(el => { el.onclick = ev => { ev.preventDefault(); if (el.dataset.ontoRepo) ui.ontoRepo = el.dataset.ontoRepo; else ui.ontoType = el.dataset.ontoType; render(); }; });
+  const rebuild = document.getElementById('onto-build');
+  if (rebuild) rebuild.onclick = async () => { rebuild.disabled = true; rebuild.textContent = 'Rebuilding…'; try { toast(await postJson('/api/ontology/build', {})); onto = null; } catch (e) { toast(e.message, true); } ontoDrawn = ''; render(); };
+  document.getElementById('onto-type').onchange = ev => { ui.ontoType = ev.target.value; render(); };
+}
+
+let repoList = null;
+
+async function loadRepos() {
+  if (repoList && Date.now() - repoList.at < 60000 && !repoList.items.some(r => r.job && r.job.status !== 'failed')) return;
+  const res = await fetch('/api/repos');
+  if (!res.ok) throw new Error('Repos: ' + await res.text());
+  repoList = { items: await res.json(), at: Date.now() };
+}
+
+function repoCard(r) {
+  const busy = r.job && r.job.status !== 'failed';
+  const pct = c => c.files ? Math.floor(c.indexed / c.files * 100) : 0;
+  const cov = (label, c) => '<div class="cov"><span>' + esc(label) + '</span><i><span style="width:' + pct(c) + '%"></span></i><span class="muted">' + c.indexed.toLocaleString() + ' / ' + c.files.toLocaleString() + ' · ' + pct(c) + '%</span></div>';
+  const pill = r.primary ? '<span class="pill approve">Main repo</span>' : r.use ? '<span class="pill approve">Team can read</span>' : '<span class="pill skipped">Not used</span>';
+  const head = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:15px;overflow-wrap:anywhere">' + esc(r.id) + '</b>' + pill + '</div><div class="muted" style="font-size:12.5px;overflow-wrap:anywhere">' + esc(r.remote) + ' · ' + esc(r.path) + '</div>';
+  const button = (act, label, cls) => '<button class="btn mini' + (cls || '') + '" data-repo="' + esc(r.id) + '" data-act="' + act + '"' + (act === 'index' && busy ? ' disabled' : '') + '>' + label + '</button>';
+  const body = r.error ? '<p style="color:var(--red)">Could not read this repository: ' + esc(r.error) + '</p>'
+    : '<div style="margin:10px 0 4px">' + cov('Code indexed', r) + '</div>'
+      + '<div class="muted" style="font-size:12.5px">' + (r.index ? r.index.symbols.toLocaleString() + ' symbols · ' + r.index.links.toLocaleString() + ' links · ' + Math.max(1, Math.round(r.index.bytes / 1048576)) + ' MB · indexed ' + ago(r.index.at) + (r.index.changed || r.indexed < r.files ? ' · <b style="color:var(--amber)">' + [r.files - r.indexed ? (r.files - r.indexed).toLocaleString() + ' files missing' : '', r.index.changed ? r.index.changed.toLocaleString() + ' changed since' : ''].filter(Boolean).join(', ') + '</b>' : '') : 'No index yet. The team can still search this repo, but more slowly.') + '</div>'
+      + '<div class="muted" style="font-size:12.5px">On ' + esc(r.branch) + (r.behind ? ' · <b style="color:var(--amber)">' + r.behind + ' commits behind ' + esc(r.base) + '</b>' : '') + ' · code from ' + new Date(r.codeAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + (r.guide ? 'has ' + r.guide : 'no CLAUDE.md') + '</div>'
+      + (Object.keys(r.languages).length > 1 ? '<details data-id="repo-' + esc(r.id) + '"><summary>By language</summary>' + Object.entries(r.languages).sort((a, b) => b[1].files - a[1].files).map(([name, c]) => cov(name, c)).join('') + '</details>' : '');
+  const lessons = r.lessons ? '<details data-id="repo-lessons-' + esc(r.id) + '"><summary>Learned from its PRs · updated ' + ago(r.lessons.at) + '</summary><div class="md">' + markdown(r.lessons.text, 'rl-' + r.id) + '</div></details>' : '';
+  const note = (ui.repoNotes || {})[r.id] ?? r.note;
+  return '<div class="card">' + head + body + lessons
+    + (busy ? '<p class="muted">' + (r.job.status === 'queued' ? 'Waiting for its turn to be indexed' : 'Indexing, started ' + ago(r.job.at)) + '</p>' : r.job ? '<p style="color:var(--red)">Indexing failed: ' + esc(r.job.error) + '</p>' : '')
+    + '<label for="repo-note-' + esc(r.id) + '" style="display:block;margin:10px 0 4px;font-size:12.5px;font-weight:500">What the team should know about this repo</label>'
+    + '<textarea id="repo-note-' + esc(r.id) + '" class="repo-note" data-repo="' + esc(r.id) + '" maxlength="2000" rows="2" placeholder="For example: the screens are in src/pages, the API client in src/api">' + esc(note) + '</textarea>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">' + button('note', 'Save note') + button('index', r.index ? 'Update index' : 'Index code') + (r.primary ? '' : button('use', r.use ? 'Stop using' : 'Let the team read it', r.use ? '' : ' approve') + button('remove', 'Remove from list')) + '</div></div>';
+}
+
+async function repoAction(payload) {
+  try { toast(await postJson('/api/repos', payload)); } catch (e) { toast(e.message, true); return false; }
+  repoList = null;
+  if (document.activeElement) document.activeElement.blur();
+  await render();
+  return true;
+}
+
+let reposDrawn = '';
+async function renderReposView(main) {
+  await loadRepos();
+  const sig = JSON.stringify(repoList.items) + Math.floor(Date.now() / 60000);
+  if (sig === reposDrawn && document.getElementById('repos')) return;
+  reposDrawn = sig;
+  const items = repoList.items;
+  const total = items.reduce((t, r) => ({ files: t.files + (r.files || 0), indexed: t.indexed + (r.indexed || 0) }), { files: 0, indexed: 0 });
+  const kpi = (num, label) => '<div class="kpi"><span class="kpi-num">' + num + '</span><span class="kpi-label">' + label + '</span></div>';
+  main.innerHTML = '<div id="repos">' + pageHead('repos')
+    + '<div class="onto-bar">' + kpi(items.length, 'repos') + kpi(items.filter(r => r.use || r.primary).length, 'the team can read') + kpi(total.files.toLocaleString(), 'code files') + kpi((total.files ? Math.floor(total.indexed / total.files * 100) : 0) + '%', 'indexed') + '</div>'
+    + '<form class="onto-bar" id="repo-add"><input id="repo-path" aria-label="Folder of the repository" placeholder="Full folder path of a repo on this Mac" value="' + esc(ui.repoPath || '') + '"><button class="btn approve">Add repo</button></form>'
+    + '<div class="hint" style="margin-bottom:14px">The team only reads these repos while planning. It writes code in the main repo only.</div>'
+    + (items.map(repoCard).join('') || '<div class="empty">No repos yet. Paste a folder path above.</div>') + '</div>';
+  document.getElementById('repo-path').oninput = ev => { ui.repoPath = ev.target.value; };
+  document.getElementById('repo-add').onsubmit = async ev => { ev.preventDefault(); const value = ui.repoPath; ui.repoPath = ''; if (!await repoAction({ action: 'add', path: value })) ui.repoPath = value; };
+  main.querySelectorAll('.repo-note').forEach(el => { el.oninput = () => { ui.repoNotes = { ...ui.repoNotes, [el.dataset.repo]: el.value }; }; });
+  main.querySelectorAll('button[data-repo]').forEach(el => { el.onclick = async () => {
+    const id = el.dataset.repo, action = el.dataset.act, repo = items.find(r => r.id === id);
+    if (action === 'remove' && !await confirmModal('Remove ' + id + ' from this list? Its files stay where they are.')) return;
+    const done = await repoAction({ action, id, ...(action === 'use' ? { use: !repo.use } : {}), ...(action === 'note' ? { note: document.getElementById('repo-note-' + id).value } : {}) });
+    if (done && action === 'note') delete ui.repoNotes?.[id];
+  }; });
+}
+
+const CODE_MODES = [['text', 'Text'], ['symbol', 'Functions and classes']];
+const MAX_SHOWN_LINES = 8000;
+let codeRepos = null;
+let codeFile = null;
+let codeDrawn = '';
+
+const getJson = async url => { const res = await fetch(url); if (!res.ok) throw new Error(await res.text()); return res.json(); };
+
+function paintCode(text, file) {
+  const hash = /\.(py|ya?ml|sh|toml|properties)$/.test(file) ? '#[^\\n]*|"{3}[\\s\\S]*?"{3}|' : '';
+  const words = 'abstract|actor|as|async|await|break|case|catch|class|const|continue|data|def|default|do|elif|else|enum|except|export|extends|extension|false|False|final|finally|for|from|fun|func|function|guard|if|implements|import|in|init|interface|internal|is|let|new|nil|None|null|object|open|override|package|pass|private|protected|protocol|public|raise|return|self|static|struct|super|suspend|switch|this|throw|throws|true|True|try|typeof|undefined|val|var|when|where|while|with|yield';
+  const token = new RegExp('(' + hash + '\\/\\*[\\s\\S]*?\\*\\/|(?<!:)\\/\\/[^\\n]*)|("(?:\\\\.|[^"\\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\\n])*\'|`(?:\\\\.|[^`\\\\])*`)|\\b(' + words + ')\\b|\\b(\\d[\\w.]*)\\b', 'g');
+  let html = '';
+  let last = 0;
+  for (const m of text.matchAll(token)) {
+    const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : 'n';
+    html += esc(text.slice(last, m.index)) + m[0].split('\n').map(part => '<span class="' + cls + '">' + esc(part) + '</span>').join('\n');
+    last = m.index + m[0].length;
+  }
+  return (html + esc(text.slice(last))).split('\n');
+}
+
+function codeResults() {
+  const s = ui.codeSearch;
+  if (!s) return '<div class="muted" style="padding:10px">Search a word, a flag or a function name. Results come from every repo you leave on.</div>';
+  if (s.error) return '<div style="padding:10px;color:var(--red)">' + esc(s.error) + '</div>';
+  if (!s.repos) return '<div class="muted" style="padding:10px">Searching…</div>';
+  const at = ui.codeAt;
+  const hit = (repo, file, line, title, sub) => '<a class="code-hit' + (at && at.repo === repo && at.path === file && at.line === line ? ' on' : '') + '" href="' + esc(codeHref(repo, file, line)) + '">' + title + sub + '</a>';
+  return s.repos.filter(r => r.total || r.error || r.noIndex).map(r => '<h4>' + esc(repoShort(r.repo)) + ' <span class="muted">' + (r.error ? 'could not search: ' + esc(r.error) : r.noIndex ? 'not indexed yet' : r.total + (r.symbols ? ' found' : ' files')) + '</span></h4>'
+    + (r.files || []).map(f => f.lines.map((l, i) => hit(r.repo, f.path, l.line, i ? '' : '<b>' + esc(f.path.split('/').slice(-2).join('/')) + '</b>' + (f.test ? ' <span class="muted">test</span>' : ''), '<code title="' + esc(f.path + ':' + l.line) + '">' + l.line + '  ' + esc(l.text) + '</code>')).join('')).join('')
+    + (r.symbols || []).map(n => hit(r.repo, n.path, n.line, '<b>' + esc(n.name) + '</b> <span class="muted">' + esc(n.kind) + '</span>', '<code title="' + esc(n.path) + '">' + esc(n.path.split('/').slice(-2).join('/')) + ':' + n.line + '</code>')).join('')
+    + (r.total > (r.files || r.symbols || []).length ? '<div class="muted" style="padding:4px 8px;font-size:12px">Showing the best ' + (r.files || r.symbols).length + '. Type more to narrow it.</div>' : '')).join('') || '<div class="empty">Nothing found.</div>';
+}
+
+async function runCodeSearch() {
+  const q = (ui.codeQ || '').trim();
+  const box = document.getElementById('code-results');
+  if (q.length < 2) { ui.codeSearch = null; if (box) box.innerHTML = codeResults(); return; }
+  const mine = ui.codeSearch = {};
+  if (box) box.innerHTML = codeResults();
+  const url = new URLSearchParams({ q, mode: ui.codeMode || 'text' });
+  codeRepos.filter(r => !(ui.codeOff || {})[r.id]).forEach(r => url.append('repo', r.id));
+  try { mine.repos = await getJson('/api/code/search?' + url); } catch (e) { mine.error = e.message; }
+  if (ui.codeSearch === mine && document.getElementById('code-results')) document.getElementById('code-results').innerHTML = codeResults();
+}
+
+function codeLinksHtml(c, repo) {
+  const row = n => '<li><a href="' + esc(codeHref(repo, n.path, n.callLine || n.line)) + '">' + esc(n.name) + '</a> <span class="muted">' + esc(n.path.split('/').slice(-2).join('/')) + ':' + (n.callLine || n.line) + (n.test ? ' · test' : '') + '</span></li>';
+  const target = n => row({ ...n, callLine: 0 });
+  const file = f => '<li><a href="' + esc(codeHref(repo, f, 1)) + '">' + esc(f.split('/').slice(-2).join('/')) + '</a></li>';
+  const list = (title, items, draw) => '<div><b>' + title + ' (' + items.length + ')</b><ul>' + (items.map(draw).join('') || '<li class="muted">None found</li>') + '</ul></div>';
+  const guess = [...c.callers, ...c.callees].filter(n => !n.sure).length;
+  return '<div class="card"><b>' + esc(c.node.name) + '</b> <span class="muted">' + esc(c.node.kind) + '</span> <a href="#code" data-find="' + esc(c.node.name) + '" style="font-size:12.5px">Find this name in every repo</a>'
+    + '<div class="muted" style="font-size:12.5px;margin:4px 0 10px">Changing it can affect ' + c.impact.files.length + (c.impact.capped ? '+' : '') + ' other files, checked 3 steps out. ' + c.impact.tests.length + (c.impact.capped ? '+' : '') + ' test files reach it. Calls made through a variable or a string name can be missing, so search the name too before you delete it.</div>'
+    + '<div class="code-links">' + list('Used by', c.callers.filter(n => n.sure), row) + list('Uses', c.callees.filter(n => n.sure), target) + list('Can be affected', c.impact.files, file) + list('Tests to run', c.impact.tests, file) + '</div>'
+    + (guess ? '<details data-id="code-guess"><summary>' + guess + ' possible links, matched by name only</summary><div class="code-links">' + list('Maybe used by', c.callers.filter(n => !n.sure), row) + list('Maybe uses', c.callees.filter(n => !n.sure), target) + '</div></details>' : '') + '</div>';
+}
+
+async function showConnections(node) {
+  const box = document.getElementById('code-links');
+  if (!box || !node) return;
+  const at = ui.codeAt;
+  box.innerHTML = '<div class="card muted">Looking up what uses ' + esc(node.name) + '…</div>';
+  let html;
+  try { html = codeLinksHtml(await getJson('/api/code/connections?' + new URLSearchParams({ repo: at.repo, id: node.id })), at.repo); } catch (e) { html = '<div class="card">' + esc(e.message) + '</div>'; }
+  if (ui.codeAt !== at || !document.getElementById('code-links')) return;
+  document.getElementById('code-links').innerHTML = html;
+  document.querySelectorAll('[data-find]').forEach(el => { el.onclick = ev => { ev.preventDefault(); ui.codeQ = el.dataset.find; ui.codeMode = 'text'; document.getElementById('code-q').value = ui.codeQ; drawCodeModes(); runCodeSearch(); }; });
+}
+
+function drawCodeModes() {
+  document.querySelectorAll('[data-code-mode]').forEach(el => { const on = el.dataset.codeMode === (ui.codeMode || 'text'); el.classList.toggle('on', on); el.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('[data-code-repo]').forEach(el => { const on = !(ui.codeOff || {})[el.dataset.codeRepo]; el.classList.toggle('on', on); el.setAttribute('aria-pressed', on); });
+}
+
+let editorOpen = null;
+
+async function openInEditor(repo, folder, file, line) {
+  const note = document.getElementById('editor-note');
+  editorOpen = { repo, folder };
+  note.textContent = 'Opening the editor…';
+  location.hash = 'editor';
+  try {
+    const opened = JSON.parse(await postJson('/api/code/open', { repo, folder, path: file, line }));
+    editorOpen = { repo, folder: opened.folder };
+    localStorage.setItem('jt-editor', JSON.stringify(editorOpen));
+    document.getElementById('editor-frame').src = opened.url;
+    await drawEditorFolders();
+    if (opened.missing) toast('This file is not in that folder, so only the folder was opened.');
+  } catch (e) { note.textContent = e.message; }
+}
+
+async function drawEditorFolders() {
+  await loadOnto();
+  const select = document.getElementById('editor-folder');
+  const groups = await Promise.all(onto.repos.map(async r => ({ ...r, folders: await getJson('/api/code/folders?' + new URLSearchParams({ repo: r.id })).catch(() => []) })));
+  select.innerHTML = groups.map(r => '<optgroup label="' + esc(r.short) + '">' + r.folders.map(x => '<option value="' + esc(JSON.stringify([r.id, x.folder])) + '"' + (x.folder === editorOpen.folder ? ' selected' : '') + '>' + esc(r.short + ' · ' + (x.branch === 'no branch' ? x.folder.split('/').pop() : x.branch) + (x.readOnly ? ' (read only)' : '')) + '</option>').join('') + '</optgroup>').join('');
+  const current = groups.flatMap(r => r.folders).find(x => x.folder === editorOpen.folder);
+  document.getElementById('editor-note').textContent = current && current.readOnly ? 'Read only. Choose a ticket folder to edit.' : 'Edits change the real files in this folder. Save with Cmd+S.';
+  select.onchange = () => openInEditor(...JSON.parse(select.value));
+}
+
+async function renderEditorView() {
+  if (editorOpen) return;
+  document.getElementById('editor-full').onclick = () => document.getElementById('editor-panel').requestFullscreen();
+  const last = JSON.parse(localStorage.getItem('jt-editor') || 'null') || { repo: '__MAIN_REPO__' };
+  await openInEditor(last.repo, last.folder);
+}
+
+async function drawCodeFile() {
+  const box = document.getElementById('code-file');
+  const at = ui.codeAt;
+  if (!at) { box.innerHTML = '<div class="empty">Pick a result to read the code, see what uses it, and open it in the editor.</div>'; return; }
+  if (!codeFile || codeFile.repo !== at.repo || codeFile.path !== at.path) {
+    box.innerHTML = '<div class="card muted">Opening ' + esc(at.path) + '…</div>';
+    try {
+      const [file, folders] = await Promise.all([getJson('/api/code/file?' + new URLSearchParams({ repo: at.repo, path: at.path })), getJson('/api/code/folders?' + new URLSearchParams({ repo: at.repo }))]);
+      codeFile = { ...file, folders, html: paintCode(file.text, file.path) };
+    } catch (e) { if (ui.codeAt === at) box.innerHTML = '<div class="card">' + esc(e.message) + '</div>'; return; }
+    if (ui.codeAt !== at) return;
+  }
+  const f = codeFile;
+  const dark = localStorage.getItem('jt-code-theme') === 'dark';
+  const kinds = new Set(['function', 'method', 'class', 'struct', 'component', 'interface', 'protocol', 'enum', 'constant', 'type_alias']);
+  const outline = f.outline.filter(n => kinds.has(n.kind));
+  const here = outline.filter(n => n.line <= at.line && n.endLine >= at.line).at(-1) || outline.find(n => n.line === at.line) || (at.line === 1 ? outline.slice().sort((a, b) => (b.endLine - b.line) - (a.endLine - a.line))[0] : null);
+  const mapped = [...onto.byId.values()].find(n => n.repo === at.repo && n.path === at.path && n.type !== 'area' && !n.shared);
+  const chosen = localStorage.getItem('jt-code-folder-' + at.repo);
+  box.innerHTML = '<div class="card"><div style="overflow-wrap:anywhere"><b>' + esc(repoShort(at.repo)) + '</b> <code>' + esc(at.path) + ':' + at.line + '</code>' + (mapped ? ' <a href="' + esc(ontoHref(mapped.id)) + '" style="font-size:12.5px">In the ontology</a>' : '') + ' <a href="#repos" style="font-size:12.5px">Repo notes and lessons</a></div>'
+    + '<div class="onto-bar" style="margin:10px 0"><select id="code-symbol" aria-label="Function or class in this file">' + '<option value="">Functions and classes in this file (' + outline.length + ')</option>' + outline.map(n => '<option value="' + n.line + '"' + (n === here ? ' selected' : '') + '>' + esc(n.name) + ' · ' + esc(n.kind) + '</option>').join('') + '</select>'
+    + '<select id="code-folder" aria-label="Folder to open in the editor">' + f.folders.map(x => '<option value="' + esc(x.folder) + '"' + (x.folder === chosen ? ' selected' : '') + '>' + esc(x.branch === 'no branch' ? x.folder.split('/').pop() : x.branch) + (x.readOnly ? ' (read only)' : '') + '</option>').join('') + '</select>'
+    + '<button class="btn mini approve" id="code-open">Open in editor</button><button class="btn mini" id="code-theme" aria-pressed="' + dark + '">' + (dark ? 'Light code' : 'Dark code') + '</button></div>'
+    + '<div class="code-view' + (dark ? ' dark' : '') + '" id="code-lines" tabindex="0" aria-label="Code">' + f.html.slice(0, MAX_SHOWN_LINES).map((l, i) => '<div' + (i + 1 === at.line ? ' class="on"' : '') + '><i>' + (i + 1) + '</i><span>' + (l || ' ') + '</span></div>').join('') + '</div>'
+    + (f.html.length > MAX_SHOWN_LINES ? '<div class="muted">Showing the first ' + MAX_SHOWN_LINES + ' lines. Open the editor for the rest.</div>' : '') + '</div><div id="code-links"></div>';
+  const lines = document.getElementById('code-lines');
+  const on = lines.querySelector('.on');
+  if (on) lines.scrollTop = on.offsetTop - lines.offsetTop - 120;
+  document.getElementById('code-symbol').onchange = ev => { if (ev.target.value) location.hash = codeHref(at.repo, at.path, ev.target.value); };
+  document.getElementById('code-folder').onchange = ev => localStorage.setItem('jt-code-folder-' + at.repo, ev.target.value);
+  document.getElementById('code-open').onclick = () => openInEditor(at.repo, document.getElementById('code-folder').value, at.path, at.line);
+  document.getElementById('code-theme').onclick = ev => { const now = lines.classList.toggle('dark'); localStorage.setItem('jt-code-theme', now ? 'dark' : 'light'); ev.target.textContent = now ? 'Light code' : 'Dark code'; ev.target.setAttribute('aria-pressed', now); };
+  if (here) showConnections(here);
+  else document.getElementById('code-links').innerHTML = '<div class="card muted">Pick a function or class above to see what uses it.</div>';
+}
+
+async function renderCodeView(main) {
+  await loadOnto();
+  codeRepos = codeRepos && document.getElementById('code') ? codeRepos : onto.repos;
+  const sig = JSON.stringify(ui.codeAt);
+  if (document.getElementById('code')) {
+    if (sig === codeDrawn) return;
+    codeDrawn = sig;
+    if (ui.codeSearch) document.getElementById('code-results').innerHTML = codeResults();
+    await drawCodeFile();
+    return;
+  }
+  codeDrawn = sig;
+  const chip = (attr, id, label) => '<button type="button" class="chip" data-' + attr + '="' + esc(id) + '">' + esc(label) + '</button>';
+  main.innerHTML = '<div id="code">' + pageHead('code')
+    + '<div class="onto-bar"><input id="code-q" type="search" aria-label="Search the code" placeholder="Search the code of every repo" value="' + esc(ui.codeQ || '') + '">' + CODE_MODES.map(([id, label]) => chip('code-mode', id, label)).join('') + '</div>'
+    + '<div class="chips">' + codeRepos.map(r => chip('code-repo', r.id, r.short)).join('') + '</div>'
+    + '<div class="code-grid"><div class="card code-results" id="code-results">' + codeResults() + '</div><div id="code-file"></div></div></div>';
+  drawCodeModes();
+  let timer;
+  document.getElementById('code-q').oninput = ev => { ui.codeQ = ev.target.value; clearTimeout(timer); timer = setTimeout(runCodeSearch, 350); };
+  document.querySelectorAll('[data-code-mode]').forEach(el => { el.onclick = () => { ui.codeMode = el.dataset.codeMode; drawCodeModes(); runCodeSearch(); }; });
+  document.querySelectorAll('[data-code-repo]').forEach(el => { el.onclick = () => { const id = el.dataset.codeRepo; ui.codeOff = { ...ui.codeOff, [id]: !(ui.codeOff || {})[id] }; drawCodeModes(); runCodeSearch(); }; });
+  await drawCodeFile();
+}
+
+const BOARD_COLUMNS = [['todo', 'To do'], ['plan', 'Planning'], ['build', 'Building'], ['prgate', 'PR gate'], ['review', 'Code review'], ['merged', 'Merged'], ['qa', 'In QA'], ['done', 'Done']];
+const AWAITING_COLUMN = { plan: 'plan', pr: 'prgate', ship: 'prgate', review: 'review', qa: 'qa' };
+const STAGE_COLUMN = { planned: 'plan', approved: 'build', built: 'prgate', shipped: 'review', 'in-review': 'review', merged: 'merged', 'in-qa': 'qa', done: 'done' };
+
+function boardColumn(t, live) {
+  const st = t.state || {};
+  if (st.awaiting in AWAITING_COLUMN) return AWAITING_COLUMN[st.awaiting];
+  if (st.stage === 'queued') return live ? 'plan' : 'todo';
+  return STAGE_COLUMN[st.stage] || 'todo';
+}
+
+function boardCard(t, folded) {
+  const st = t.state || {};
+  const live = data.runs.find(r => r.key === t.key && r.status === 'running');
+  const awaiting = st.awaiting in GATE_STEP && !(t.decisions && t.decisions[st.awaiting]);
+  const label = awaiting ? (st.awaiting === 'review' ? (t.pr ? t.pr.unresolved : 0) + ' PR comments' : st.awaiting === 'qa' ? 'QA comment' : st.awaiting + ' gate') : live ? 'running' : '';
+  const pr = st.pr && st.pr.number;
+  const stats = t.browser && t.browser.stats;
+  const meta = [
+    ...(st.group || []).map(k => '<span class="badge">+ ' + esc(k) + '</span>'),
+    ...folded.map(f => '<span class="badge">+ ' + esc(f.key) + '</span>'),
+    pr ? '<span class="badge">PR #' + esc(pr) + '</span>' : '',
+    stats ? '<span class="badge' + (stats.failed ? ' failures' : '') + '">browser ' + (stats.failed ? stats.failed + ' failed' : (stats.passed || 0) + '/' + (stats.total || 0)) + '</span>' : '',
+  ].filter(Boolean);
+  return '<button type="button" class="kcard' + (awaiting ? ' waiting' : live ? ' running' : '') + (t.key === ui.key ? ' active' : '') + '" data-key="' + esc(t.key) + '">'
+    + '<div class="k-top"><span class="k-key">' + esc(t.key) + '</span>' + (label ? '<span class="badge ' + (awaiting ? 'waiting' : 'running') + '">' + esc(label) + '</span>' : '') + '</div>'
+    + '<div class="k-title">' + esc(t.title || '(no title yet)') + '</div>'
+    + (meta.length ? '<div class="k-meta">' + [...new Set(meta)].join('') + '</div>' : '')
+    + '</button>';
+}
+
+function boardHtml() {
+  const tickets = data.tickets || [];
+  const folded = tickets.filter(t => t.state && t.state.stage === 'folded');
+  const cols = Object.fromEntries(BOARD_COLUMNS.map(([id]) => [id, []]));
+  tickets.filter(t => !(t.state && t.state.stage === 'folded')).forEach(t => {
+    const live = data.runs.some(r => r.key === t.key && r.status === 'running');
+    cols[boardColumn(t, live)].push(t);
+  });
+  const orphans = folded.filter(f => !tickets.some(t => t.key === f.state.groupPrimary && !(t.state && t.state.stage === 'folded')));
+  orphans.forEach(t => cols.todo.push(t));
+  const waiting = tickets.filter(t => t.state && t.state.awaiting in GATE_STEP && !(t.decisions && t.decisions[t.state.awaiting])).length;
+  return '<div class="board-head"><h2>Tickets</h2><span class="hint">' + tickets.length + ' tickets' + (waiting ? ' · ' + waiting + ' waiting for you' : '') + ' · click a card for details</span></div>'
+    + '<div class="board">' + BOARD_COLUMNS.map(([id, name]) => '<section class="col" aria-label="' + esc(name) + '"><div class="col-head"><span>' + esc(name) + '</span><span class="n">' + cols[id].length + '</span></div>'
+      + (cols[id].map(t => boardCard(t, folded.filter(f => f.state.groupPrimary === t.key && !(t.state.group || []).includes(f.key)))).join('') || '<div class="empty-col">Nothing here</div>')
+      + '</section>').join('') + '</div>';
+}
+
+async function renderBoardView(main) {
+  main.innerHTML = boardHtml() + (ui.key
+    ? '<div class="drawer-backdrop" id="drawer-backdrop"></div><div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="' + esc(ui.key) + ' details"><div class="drawer-bar"><a class="btn plain mini" href="' + esc(JIRA_URL) + '/browse/' + esc(ui.key) + '" target="_blank" rel="noreferrer">Open in Jira</a><button type="button" class="btn plain mini" id="drawer-close" aria-label="Close details">Close ✕</button></div><div id="drawer-body"></div></div>'
+    : '');
+  main.querySelectorAll('.kcard').forEach(el => el.onclick = () => { ui.key = el.dataset.key; ui.file = null; setHash(); render(); });
+  if (!ui.key) return;
+  const close = () => { ui.key = null; ui.file = null; setHash(); render(); };
+  document.getElementById('drawer-close').onclick = close;
+  document.getElementById('drawer-backdrop').onclick = close;
+  await renderTicketView(document.getElementById('drawer-body'));
+}
+
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Escape' || ui.view !== 'tickets' || !ui.key || !document.getElementById('modal').hidden) return;
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement && document.activeElement.tagName)) return;
+  ui.key = null; ui.file = null; setHash(); render();
+});
+
+const TEAMS_FILE_RE = /^teams-.*\.md$/;
+
+function teamsLabel(name) {
+  if (name === 'teams-post.md') return 'Announcement: post in the code review channel';
+  const m = name.match(/^teams-followup-(\d+)-(.+)\.md$/);
+  return m ? 'Follow-up for ' + m[2] + ' (fix round ' + m[1] + '): reply in the same thread' : name;
+}
+
+async function copyForTeams(key, name, button) {
+  const file = data.tickets.find(t => t.key === key).artifacts.find(a => a.name === name);
+  const text = await loadFile(key, name, file.mtime);
+  const html = markdown(text, 'copy').replace(/^<div class="md">|<\/div>$/g, '');
+  const plain = text.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '$1 ($2)').replace(/`([^`]+)`/g, '$1');
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]);
+  } catch (e) {
+    await navigator.clipboard.writeText(plain);
+  }
+  button.textContent = 'Copied ✓';
+  setTimeout(() => { button.textContent = 'Copy for Teams'; }, 2000);
+}
+
+async function teamsTab(ticket) {
+  const files = ticket.artifacts.filter(a => TEAMS_FILE_RE.test(a.name)).sort((a, b) => (a.name === 'teams-post.md' ? -1 : b.name === 'teams-post.md' ? 1 : a.mtime - b.mtime));
+  if (!files.length) return '<div class="hint">No Teams messages yet. The announcement is drafted at the end of the build and gets the PR number when the PR opens; a follow-up is drafted for each reviewer after every fix round.</div>';
+  const cards = [];
+  for (const f of files) {
+    const text = await loadFile(ticket.key, f.name, f.mtime);
+    const pending = /\{PR_(NUMBER|URL)\}/.test(text);
+    cards.push('<div class="card teams-card"><div class="head"><b>' + esc(teamsLabel(f.name)) + '</b><span class="right"><span class="muted" style="font-size:12px">' + ago(f.mtime) + '</span>'
+      + '<button class="btn approve copy-teams" data-file="' + esc(f.name) + '"' + (pending ? ' disabled' : '') + '>Copy for Teams</button></span></div>'
+      + (pending ? '<div class="warn">The PR is not open yet; the PR number and link are filled in when it opens.</div>' : '')
+      + (f.name !== 'teams-post.md' ? '<div class="muted" style="font-size:12px;margin-bottom:6px">After pasting, type @ and pick the reviewer so Teams makes it a real mention.</div>' : '')
+      + '<div class="teams-preview">' + markdown(text, 'tm') + '</div></div>');
+  }
+  return '<div class="hint">Copy a message and paste it in Teams yourself, so it posts from your account.</div>' + cards.join('');
+}
+
+const REQUEST_PILL = { pending: 'change', working: 'peach', done: 'approve', failed: 'stop' };
+
+const BT_RESULT = { expected: ['approve', 'pass'], unexpected: ['stop', 'fail'], flaky: ['change', 'flaky'], skipped: ['skipped', 'skip'] };
+
+function btCell(c) {
+  if (!c) return '<span class="muted">-</span>';
+  const [cls, label] = BT_RESULT[c.status] || ['gray', c.status];
+  return '<span class="pill ' + cls + '"' + (c.skipReason ? ' title="' + esc(c.skipReason) + '"' : '') + '>' + label + '</span>';
+}
+
+const liveView = { es: null, frame: null, status: { up: false } };
+
+function paintLive() {
+  const img = document.getElementById('live-img');
+  const info = document.getElementById('live-info');
+  const empty = document.getElementById('live-empty');
+  if (!img) return;
+  if (liveView.frame) { img.src = liveView.frame; img.style.display = 'block'; }
+  if (info) info.textContent = liveView.status.up ? (liveView.status.title ? liveView.status.title + ' · ' : '') + liveView.status.url : '';
+  if (empty) empty.style.display = liveView.status.up && liveView.frame ? 'none' : 'block';
+  if (empty) empty.textContent = liveView.status.up ? 'Waiting for the first frame…' : 'The test Chrome is not running. It starts when the user tester begins (scripts/chrome.sh start).';
+}
+
+function syncLive() {
+  const wanted = Boolean(document.getElementById('live-img'));
+  if (wanted && !liveView.es) {
+    liveView.es = new EventSource('/api/live');
+    liveView.es.addEventListener('frame', e => { liveView.frame = 'data:image/jpeg;base64,' + e.data; paintLive(); });
+    liveView.es.addEventListener('status', e => { liveView.status = JSON.parse(e.data); if (!liveView.status.up) liveView.frame = null; paintLive(); });
+  }
+  if (!wanted && liveView.es) {
+    liveView.es.close();
+    liveView.es = null;
+    liveView.frame = null;
+  }
+  paintLive();
+}
+
+async function browserTab(ticket) {
+  const b = ticket.browser;
+  const req = b && b.request;
+  const busy = req && (req.status === 'pending' || req.status === 'working');
+  const canRun = Boolean(ticket.state && ticket.state.repo && ticket.state.branch);
+  const reportFile = ticket.artifacts.find(a => a.name === 'browser-report.md');
+  const casesFile = ticket.artifacts.find(a => a.name === 'user-test-cases.md') || ticket.artifacts.find(a => a.name === 'browser-cases.md');
+  const runButton = '<button class="btn approve" id="bt-run"' + (busy || !canRun ? ' disabled' : '') + '>' + (b && b.stats ? 'Run browser tests again' : 'Run browser tests') + '</button>';
+  const help = !canRun ? 'Needs a build checkout (state.repo and state.branch) first.'
+    : busy ? 'Browser tests are ' + esc(req.status) + ' (' + ago(Date.parse(req.at)) + '). The user tester is exploring branch ' + esc(ticket.state.branch) + ' like a real user, signed out and with each test account; watch it in Live view above. Findings show here when it finishes.'
+    : 'The user tester explores the change like an intelligent user on branch ' + esc(ticket.state.branch) + ': it varies real inputs, judges relevance, copy, layout, speed and accessibility, follows anything odd, and covers signed out and each test account, desktop and mobile, flag on and off. Watch it in Live view. Needs the local server port to be free. Nothing is committed.';
+  let html = '<div class="card"><div class="run-head"><strong>Live view</strong><span class="pill ' + (busy ? 'peach' : 'gray') + '">' + (busy ? 'testing now' : 'idle') + '</span><span id="live-info" class="muted" style="margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%"></span></div>'
+    + '<img id="live-img" alt="Live view of the test Chrome" style="display:none;width:100%;max-width:1000px;margin-top:10px;border:1px solid var(--line);border-radius:8px">'
+    + '<div id="live-empty" class="muted" style="margin-top:8px"></div></div>'
+    + '<div class="card"><div class="run-head"><strong>Browser tests</strong>'
+    + (req ? '<span class="pill ' + (REQUEST_PILL[req.status] || 'gray') + '">' + esc(req.status) + '</span>' : '')
+    + (b && b.ranAt ? '<span class="muted" style="margin-left:8px">last run ' + ago(b.ranAt) + '</span>' : '') + '</div>'
+    + '<div class="muted" style="margin:6px 0 10px">' + help + '</div>'
+    + (req && req.status === 'failed' && req.result ? '<div class="warn">' + esc(req.result) + '</div>' : '')
+    + '<textarea id="bt-notes" placeholder="Notes for the tester (optional): what to focus on, pages, accounts">' + esc(ui.btNotes || '') + '</textarea>'
+    + '<div class="gate-actions">' + runButton
+    + (b && b.hasReport ? '<a class="btn" href="/browser/' + esc(ticket.key) + '/report/index.html" target="_blank" rel="noopener">Open full report</a>' : '')
+    + '</div><div id="bt-msg" class="muted"></div></div>';
+
+  if (!b || !b.stats) {
+    return html + '<div class="empty">No browser run for ' + esc(ticket.key) + ' yet.</div>';
+  }
+
+  const isNeg = c => (c.tags || []).some(t => /negative/i.test(t));
+  const id = c => (c.title.match(/^((?:BC|UC)-\d+[a-z]?)/) || [])[1] || c.title;
+  const byCase = new Map();
+  for (const c of b.cases) {
+    const k = id(c);
+    if (!byCase.has(k)) byCase.set(k, { title: c.title, tags: c.tags || [], runs: {} });
+    byCase.get(k).runs[c.project] = c;
+  }
+  const passed = list => list.filter(c => c.status === 'expected').length;
+  const ran = b.cases.filter(c => c.status !== 'skipped');
+  const pos = ran.filter(c => !isNeg(c)), neg = ran.filter(isNeg);
+  html += '<div class="bt-stats">'
+    + '<span class="pill approve">' + b.stats.passed + ' passed</span>'
+    + '<span class="pill stop">' + b.stats.failed + ' failed</span>'
+    + '<span class="pill change">' + b.stats.flaky + ' flaky</span>'
+    + '<span class="pill skipped">' + b.stats.skipped + ' skipped</span>'
+    + '<span class="pill gray">positive ' + passed(pos) + '/' + pos.length + '</span>'
+    + '<span class="pill gray">negative ' + passed(neg) + '/' + neg.length + '</span></div>'
+    + (b.errors && b.errors.length ? '<div class="warn">' + esc(b.errors.join(' | ')) + '</div>' : '');
+
+  const caseNumber = k => Number((k.match(/\d+/) || [Infinity])[0]);
+  const rows = [...byCase.entries()].sort((a, b) => caseNumber(a[0]) - caseNumber(b[0])).map(([k, c]) => {
+    const runs = Object.values(c.runs);
+    const failed = runs.find(r => r.status === 'unexpected' || r.status === 'flaky');
+    const shot = (failed || runs.find(r => r.screenshot) || {}).screenshot;
+    const type = c.tags.find(t => /positive|negative/i.test(t)) || '';
+    const reqs = c.tags.filter(t => /REQ/i.test(t)).map(t => t.replace(/^@/, '')).join(', ');
+    const who = c.tags.filter(t => !/REQ|positive|negative/i.test(t)).map(t => t.replace(/^@/, '')).join(', ');
+    return '<tr><td><b>' + esc(k) + '</b></td><td>' + esc(c.title.replace(/^(?:BC|UC)-\d+[a-z]?\s*/, '')) + (failed && failed.error ? '<div class="err" style="margin-top:4px">' + esc(failed.error) + '</div>' : '') + '</td>'
+      + '<td>' + esc(type.replace(/^@/, '')) + (who ? '<div class="muted">' + esc(who) + '</div>' : '') + '</td><td>' + esc(reqs) + '</td>'
+      + '<td>' + btCell(c.runs.desktop) + '</td><td>' + btCell(c.runs.mobile) + '</td>'
+      + '<td>' + (shot ? '<a href="/browser/' + esc(ticket.key) + '/' + encodeURI(shot) + '" target="_blank" rel="noopener"><img loading="lazy" src="/browser/' + esc(ticket.key) + '/' + encodeURI(shot) + '" alt="screenshot of ' + esc(k) + '"></a>' : '') + '</td></tr>';
+  });
+  html += '<div class="card"><table class="bt"><thead><tr><th>Case</th><th>What it checks</th><th>Type</th><th>REQ</th><th>Desktop</th><th>Mobile</th><th>Screenshot</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+
+  if (reportFile) {
+    html += '<h2 class="section">Report</h2><div class="card">' + markdown(await loadFile(ticket.key, reportFile.name, reportFile.mtime), 'bt') + '</div>';
+  }
+  if (casesFile) {
+    html += '<details class="card"><summary><b>Cases (' + esc(casesFile.name) + ')</b></summary>' + markdown(await loadFile(ticket.key, casesFile.name, casesFile.mtime), 'bc') + '</details>';
+  }
+  return html;
+}
+
+async function sendBrowserRun(ticket) {
+  const msg = document.getElementById('bt-msg');
+  if (!await confirmModal('Run the browser tests for ' + ticket.key + '? It starts the local server from ' + ticket.state.branch + ' if it is not running. Nothing is committed.')) return;
+  try {
+    const res = await fetch('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: TOKEN, key: ticket.key, mode: 'browser', text: (ui.btNotes || '').trim() }) });
+    const text = await res.text();
+    if (!res.ok) throw new Error(text);
+    ui.btNotes = '';
+    toast(ticket.key + ': browser tests sent to the team. This tab shows the result.');
+    await poll.once();
+  } catch (e) {
+    msg.textContent = 'Not sent: ' + e.message;
+    toast(ticket.key + ': not sent: ' + e.message, true);
+  }
+}
+
+async function requestsTab(ticket) {
+  const file = ticket.artifacts.find(a => a.name === 'requests.json');
+  const requests = file ? JSON.parse(await loadFile(ticket.key, 'requests.json', file.mtime)) : [];
+  const canFix = Boolean(ticket.state && ticket.state.repo && ticket.state.branch);
+  const pushNote = ticket.state && ticket.state.pr
+    ? 'Fix it commits and pushes to PR #' + esc(ticket.state.pr.number) + ' after the tests pass.'
+    : canFix ? 'Fix it changes branch ' + esc(ticket.state.branch) + ' locally (no PR yet, so nothing is pushed); see Code diff.' : 'Fix it needs a build branch; until then use Look into it.';
+  const rows = [];
+  for (const r of requests.slice().reverse()) {
+    const report = ticket.artifacts.find(a => a.name === 'request-' + r.id + '.md');
+    rows.push('<div class="thread"><div class="thread-head"><span class="pill ' + (REQUEST_PILL[r.status] || 'gray') + '">' + esc(r.status) + '</span>'
+      + '<b>' + ({ fix: 'Fix it', browser: 'Browser tests' }[r.mode] || 'Look into it') + '</b><span class="right"><span class="muted">' + ago(Date.parse(r.at)) + '</span></span></div>'
+      + '<div class="thread-body"><div style="white-space:pre-wrap">' + esc(r.text) + '</div>'
+      + (r.result ? '<div class="who" style="color:var(--text)"><b>Result:</b> ' + esc(r.result) + '</div>' : '')
+      + (report ? '<details data-id="rq-' + esc(r.id) + '"><summary class="muted" style="font-size:12px;margin-top:6px">Team report</summary>' + markdown(await loadFile(ticket.key, report.name, report.mtime), 'rq') + '</details>' : '')
+      + '</div></div>');
+  }
+  return '<div class="card feedback-form"><b>Ask the team</b><div class="muted" style="font-size:12px;margin:2px 0 8px">Describe what to check or change on ' + esc(ticket.key) + '. ' + pushNote + ' The agents run while a Claude Code session is open.</div>'
+    + '<textarea id="request-text" placeholder="For example: the Save button should be disabled while the request is running.">' + esc(ui.requestText) + '</textarea>'
+    + '<div class="row"><button class="btn plain" id="request-look">Look into it</button><button class="btn approve" id="request-fix"' + (canFix ? '' : ' disabled') + '>Fix it</button><span id="request-msg" class="muted" style="font-size:12px"></span></div></div>'
+    + '<h2 class="section">Requests</h2>' + (rows.length ? rows.join('') : '<div class="muted">No requests yet.</div>');
+}
+
+async function sendRequest(ticket, mode) {
+  const msg = document.getElementById('request-msg');
+  const text = ui.requestText.trim();
+  if (!text) { msg.textContent = 'Write the request first.'; return; }
+  if (mode === 'fix') {
+    const where = ticket.state.pr ? 'commit and push to PR #' + ticket.state.pr.number : 'change branch ' + ticket.state.branch + ' locally';
+    if (!await confirmModal('Let the team fix this on ' + ticket.key + ' and ' + where + ' once the tests pass?')) return;
+  }
+  try {
+    const res = await fetch('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: TOKEN, key: ticket.key, mode, text }) });
+    const body = await res.text();
+    if (!res.ok) throw new Error(body);
+    ui.requestText = '';
+    toast(ticket.key + ': request sent. It shows as pending until the team picks it up.');
+    render();
+  } catch (e) {
+    msg.textContent = 'Not sent: ' + e.message;
+    toast(ticket.key + ': request not sent: ' + e.message, true);
+  }
+}
+
+async function qaTab(ticket) {
+  const file = ticket.artifacts.find(a => a.name === 'jira-comments.json');
+  if (!file) return '<div class="hint">No Jira comments fetched yet. Once the PR opens, the team checks the ticket every 10 minutes and triages comments from QA.</div>';
+  const jira = JSON.parse(await loadFile(ticket.key, 'jira-comments.json', file.mtime));
+  const round = latestRound(ticket, 'qa-triage');
+  let triage = '';
+  if (round) {
+    const t = ticket.artifacts.find(a => a.name === 'qa-triage-' + round + '.md');
+    const r = ticket.artifacts.find(a => a.name === 'jira-reply-' + round + '.md');
+    triage = '<h2 class="section">Triage, round ' + round + '</h2><div class="card">' + markdown(await loadFile(ticket.key, t.name, t.mtime), 'qa') + '</div>'
+      + (r ? '<h2 class="section">Reply draft</h2><div class="card"><div class="muted" style="font-size:12px;margin-bottom:8px">Jira wiki markup; posts as you only when you choose Post reply.</div><pre class="wiki">' + esc(await loadFile(ticket.key, r.name, r.mtime)) + '</pre></div>' : '');
+  }
+  const comments = jira.comments.slice().reverse().map(c => '<div class="jira-comment' + (c.mine ? ' mine' : '') + '"><div class="who"><b>' + esc(c.authorName) + '</b>'
+    + (c.mine ? '<span class="tag-s">you</span>' : '<span class="tag-s open">QA / others</span>') + '<span>' + ago(Date.parse(c.created)) + '</span></div><div class="body">' + esc(c.body) + '</div></div>').join('');
+  return '<div class="toolbar"><span>Jira status <b>' + esc(jira.status) + '</b> · ' + jira.comments.length + ' comments · fetched ' + ago(Date.parse(jira.fetchedAt)) + '</span></div>'
+    + triage + '<h2 class="section">Comments on the ticket</h2>' + (comments || '<div class="empty">No comments yet.</div>');
+}
+
+async function prCommentsTab(ticket) {
+  const file = ticket.artifacts.find(a => a.name === 'pr-comments.json');
+  if (!file) return '<div class="hint">No PR yet. After the PR opens, its review comments show here and refresh every few minutes.</div>';
+  const pr = JSON.parse(await loadFile(ticket.key, 'pr-comments.json', file.mtime));
+  const threads = pr.threads.slice().sort((a, b) => a.resolved - b.resolved);
+  const canPick = ticket.state && ticket.state.awaiting === 'review' && !(ticket.decisions && ticket.decisions.review);
+  return '<div class="toolbar"><span>PR <a href="' + esc(pr.url) + '" target="_blank" rel="noreferrer">#' + esc(pr.pr) + '</a> · ' + esc(pr.state.toLowerCase()) + (pr.merged ? ' (merged)' : '') + ' · head ' + esc(pr.head) + ' · fetched ' + ago(Date.parse(pr.fetchedAt)) + '</span>'
+    + '<span>' + threads.filter(t => !t.resolved).length + ' unresolved of ' + threads.length + '</span></div>'
+    + (threads.length ? threads.map(t => '<div class="thread' + (t.resolved ? ' resolved' : '') + '"><div class="thread-head">'
+      + (canPick && !t.resolved ? '<input type="checkbox" class="pick" data-id="' + esc(t.id) + '"' + (ui.selectedThreads.has(t.id) ? ' checked' : '') + '>' : '')
+      + '<code>' + esc(t.path) + (t.line ? ':' + esc(t.line) : '') + '</code>'
+      + '<span class="right">' + (t.outdated ? '<span class="tag-s">outdated</span>' : '') + '<span class="tag-s ' + (t.resolved ? 'done' : 'open') + '">' + (t.resolved ? 'resolved' : 'open') + '</span>'
+      + (t.comments[0] ? '<a href="' + esc(t.comments[0].url) + '" target="_blank" rel="noreferrer">GitHub</a>' : '') + '</span></div>'
+      + '<div class="thread-body">' + t.comments.map(c => markdown(c.body, 'c') + '<div class="who">' + esc(c.author) + ' · ' + ago(Date.parse(c.at)) + '</div>').join('<hr style="border:0;border-top:1px solid var(--line)">') + '</div></div>').join('')
+      : '<div class="empty">No review comments yet.</div>');
+}
+
+async function ticketTab(ticket, runs) {
+  const has = name => ticket.artifacts.find(a => a.name === name);
+  if (ui.tab === 'pr') return prCommentsTab(ticket);
+  if (ui.tab === 'teams') return teamsTab(ticket);
+  if (ui.tab === 'qa') return qaTab(ticket);
+  if (ui.tab === 'requests') return requestsTab(ticket);
+  if (ui.tab === 'browser') return browserTab(ticket);
+  if (ui.tab === 'plan') {
+    const preview = has('plan-diff.md');
+    if (!preview) {
+      return '<div class="hint">No diff preview yet. The plan workflow writes <code>plan-diff.md</code> after the review; older plans do not have it.</div>'
+        + (has('plan.md') ? '<div class="card">' + markdown(await loadFile(ticket.key, 'plan.md', has('plan.md').mtime), 'plan') + '</div>' : '');
+    }
+    return '<div class="hint">Where the code will change: real current code as context, <b style="color:var(--del-sign)">−</b> lines go away, <b style="color:var(--add-sign)">+</b> lines are the plan. It is a sketch; the real diff shows in Code diff after the build.</div>'
+      + '<div class="toolbar">' + diffModeToggle() + '<span>Left: current code · Right: after the change</span></div>'
+      + markdown(await loadFile(ticket.key, 'plan-diff.md', preview.mtime), 'pd');
+  }
+  if (ui.tab === 'code') {
+    const result = await loadCodeDiff(ticket.key, false);
+    if (!result.available) return '<div class="hint">' + esc(result.reason) + '</div>';
+    const files = unifiedDiff(result.diff || '', 'cd');
+    return '<div class="toolbar">' + diffModeToggle() + '<span>Branch <b>' + esc(result.branch) + '</b> vs merge base ' + esc(result.base) + (result.workingTree ? ' · includes uncommitted work' : ' · committed only (checkout is on ' + esc(result.current) + ')') + '</span>'
+      + '<span>' + files.length + ' files</span><button class="btn plain" id="refresh-diff">Refresh</button></div>'
+      + (files.length ? files.join('') : '<div class="empty">No changes on the branch yet.</div>');
+  }
+  if (ui.tab === 'files') {
+    const active = ui.file && has(ui.file);
+    let view = '<div class="muted">Pick a file.</div>';
+    if (active) {
+      const text = await loadFile(ticket.key, ui.file, active.mtime);
+      view = '<div class="card">' + (ui.file.endsWith('.md') ? markdown(text, 'f') : '<pre class="md">' + esc(text) + '</pre>') + '</div>';
+    }
+    return '<div class="chips">' + ticket.artifacts.map(a => '<span class="chip' + (a.name === ui.file ? ' on' : '') + '" data-file="' + esc(a.name) + '">' + esc(a.name) + '<small>' + ago(a.mtime) + '</small></span>').join('') + '</div>' + view;
+  }
+  const flow = ticket.requests && ticket.requests.flow;
+  const waiting = flow && !runs.some(r => r.status === 'running') ? waitingCard(flow) : '';
+  if (!runs.length && ticket.state && ticket.state.stage === 'queued' && !flow) {
+    return ticket.requests && ticket.requests.open
+      ? '<div class="hint">Starting: the team picks this up and runs the plan while a Claude Code session is open. The plan gate opens here when it is ready.</div>'
+      : '<div class="hint">In the queue, not started yet. Use Start at the top, or <code>/jira-team ' + esc(ticket.key) + '</code>.</div>';
+  }
+  if (!runs.length) return waiting || '<div class="empty">No workflow run linked to this ticket yet.</div>';
+  return waiting + runs.map((run, i) => progressCard(run, run.status === 'running' || i === 0) + runCard(run)).join('');
+}
+
+async function renderTicketView(main) {
+  const ticket = data.tickets.find(t => t.key === ui.key);
+  const unlinked = data.runs.filter(r => !r.key);
+  if (!ticket) {
+    main.innerHTML = '<div class="empty">Pick a ticket on the left.</div>' + (unlinked.length ? '<h2 class="section">Other runs</h2>' + unlinked.map(runCard).join('') : '');
+    return;
+  }
+  const runs = data.runs.filter(r => r.key === ticket.key);
+  const step = stepIndex(ticket, runs);
+  const tabs = [['overview', 'Overview'], ['plan', 'Plan changes'], ['code', 'Code diff'], ['pr', 'PR comments'], ['qa', 'QA comments'], ['browser', 'Browser tests'], ['requests', 'Requests'], ['teams', 'Teams'], ['files', 'Files']];
+  const body = await ticketTab(ticket, runs);
+  main.innerHTML = '<div class="ticket-head"><h3><a href="' + esc(JIRA_URL) + '/browse/' + esc(ticket.key) + '" target="_blank" rel="noreferrer">' + esc(ticket.key) + '</a> ' + esc(ticket.title) + '</h3>'
+    + (ticket.state && ticket.state.stage ? '<span class="badge">' + esc(ticket.state.stage) + '</span>' : '') + (ticket.state && ticket.state.branch ? '<span class="badge">branch ' + esc(ticket.state.branch) + '</span>' : '') + '</div>'
+    + '<div class="stepper">' + STEPS.map((s, n) => '<div class="step ' + (n < step ? 'done' : n === step ? 'now' : '') + '">' + (n < step ? '✓ ' : '') + s + '</div>').join('') + '</div>'
+    + gatePanel(ticket)
+    + nextStepPanel(ticket)
+    + '<div class="tabs">' + tabs.map(([id, label]) => '<button data-tab="' + id + '" class="' + (ui.tab === id ? 'on' : '') + '">' + label + (id === 'files' ? '<span class="count">' + ticket.artifacts.length + '</span>' : '') + (id === 'pr' && ticket.pr ? '<span class="count">' + ticket.pr.unresolved + '</span>' : '') + (id === 'qa' && ticket.jira && ticket.jira.fromOthers ? '<span class="count">' + ticket.jira.fromOthers + '</span>' : '') + (id === 'browser' && ticket.browser && ticket.browser.stats ? '<span class="count">' + (ticket.browser.stats.failed ? ticket.browser.stats.failed + ' failed' : ticket.browser.stats.passed + '/' + ticket.browser.stats.total) + '</span>' : '') + (id === 'requests' && ticket.requests && ticket.requests.open ? '<span class="count">' + ticket.requests.open + '</span>' : '') + (id === 'teams' && ticket.artifacts.some(a => TEAMS_FILE_RE.test(a.name)) ? '<span class="count">' + ticket.artifacts.filter(a => TEAMS_FILE_RE.test(a.name)).length + '</span>' : '') + '</button>').join('') + '</div>'
+    + body;
+  document.querySelectorAll('.tabs button').forEach(el => el.onclick = () => { ui.tab = el.dataset.tab; setHash(); render(); });
+  document.querySelectorAll('.seg button').forEach(el => el.onclick = () => { ui.diffMode = el.dataset.mode; localStorage.setItem('jt-diff-mode', ui.diffMode); render(); });
+  document.querySelectorAll('.chip').forEach(el => el.onclick = () => { ui.file = ui.file === el.dataset.file ? null : el.dataset.file; render(); });
+  const refresh = document.getElementById('refresh-diff');
+  if (refresh) refresh.onclick = async () => { await loadCodeDiff(ticket.key, true); render(); };
+  const notesBox = document.getElementById('gate-notes');
+  if (notesBox) notesBox.oninput = () => { ui.gateNotes = notesBox.value; };
+  const nextNotes = document.getElementById('next-notes');
+  if (nextNotes) nextNotes.oninput = () => { ui.nextNotes = nextNotes.value; };
+  document.querySelectorAll('[data-next]').forEach(el => el.onclick = () => sendNextStep(ticket, el.dataset.next));
+  const btNotes = document.getElementById('bt-notes');
+  if (btNotes) btNotes.oninput = () => { ui.btNotes = btNotes.value; };
+  const btRun = document.getElementById('bt-run');
+  if (btRun) btRun.onclick = () => sendBrowserRun(ticket);
+  const requestBox = document.getElementById('request-text');
+  if (requestBox) {
+    requestBox.oninput = () => { ui.requestText = requestBox.value; };
+    document.getElementById('request-look').onclick = () => sendRequest(ticket, 'look');
+    document.getElementById('request-fix').onclick = () => sendRequest(ticket, 'fix');
+  }
+  document.querySelectorAll('.copy-teams').forEach(el => el.onclick = () => copyForTeams(ticket.key, el.dataset.file, el));
+  document.querySelectorAll('.pick').forEach(el => el.onchange = () => { if (el.checked) ui.selectedThreads.add(el.dataset.id); else ui.selectedThreads.delete(el.dataset.id); render(); });
+  document.querySelectorAll('.gate .btn[data-decision]').forEach(el => el.onclick = async () => {
+    let threads = [];
+    if (el.dataset.decision === 'fix') {
+      if (el.dataset.scope === 'all') {
+        const file = ticket.artifacts.find(a => a.name === 'pr-comments.json');
+        const pr = file ? JSON.parse(await loadFile(ticket.key, 'pr-comments.json', file.mtime)) : { threads: [] };
+        threads = pr.threads.filter(t => !t.resolved).map(t => t.id);
+      } else {
+        threads = [...ui.selectedThreads];
+      }
+    }
+    sendDecision(ticket.key, ticket.state.awaiting, el.dataset.decision, threads);
+  });
+}
+
+const REVIEW_PILL = { APPROVED: ['approve', 'approved'], CHANGES_REQUESTED: ['stop', 'changes requested'], REVIEW_REQUIRED: ['change', 'review needed'] };
+const CI_PILL = { SUCCESS: ['approve', 'passing'], FAILURE: ['stop', 'failing'], ERROR: ['stop', 'error'], PENDING: ['change', 'running'], EXPECTED: ['change', 'waiting'], NONE: ['gray', 'no checks'] };
+const jiraStatusPill = status => /qa/i.test(status) ? 'change' : /review/i.test(status) ? 'peach' : /done|closed|resolved|verified/i.test(status) ? 'approve' : 'gray';
+const pill = ([cls, text]) => '<span class="pill ' + cls + '">' + esc(text) + '</span>';
+const jiraLink = key => key ? '<a href="' + esc(JIRA_URL) + '/browse/' + esc(key) + '" target="_blank" rel="noreferrer">' + esc(key) + '</a>' : '';
+const GATE_LABEL = { plan: 'plan', pr: 'PR draft', review: 'PR review comments', qa: 'QA comment', ship: 'paused ship' };
+const GATE_TAB = { plan: 'plan', pr: 'overview', review: 'pr', qa: 'qa', ship: 'overview' };
+const DAY_MS = 86400000;
+const daysSince = iso => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / DAY_MS));
+const isQa = status => /qa/i.test(status);
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+
+function greeting() {
+  const hour = new Date().getHours();
+  return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+}
+
+function dayPlan(gates, prs, issues) {
+  const items = [];
+  gates.forEach(t => items.push({
+    title: 'Decide on the ' + GATE_LABEL[t.state.awaiting] + ' for ' + t.key,
+    why: t.title, actions: [{ label: 'Review', href: '#' + t.key + '/' + GATE_TAB[t.state.awaiting], primary: true }],
+  }));
+  data.tickets.filter(t => t.requests && t.requests.failed).forEach(t => items.push({
+    title: 'A team request failed on ' + t.key, why: 'Open the Requests tab to see why.',
+    actions: [{ label: 'Open', href: '#' + t.key + '/requests', primary: true }],
+  }));
+  issues.filter(i => isQa(i.status) && i.needsReply).forEach(i => items.push({
+    title: 'Answer QA on ' + i.key, why: i.lastComment.author + ': “' + i.lastComment.body + '”',
+    actions: [{ label: 'Open in Jira', href: JIRA_URL + '/browse/' + i.key, external: true, primary: true }, { label: 'Ask team to check', ask: i.key }],
+  }));
+  prs.filter(pr => pr.ci === 'FAILURE' || pr.ci === 'ERROR').forEach(pr => items.push({
+    title: 'Fix the failing checks on #' + pr.number, why: (pr.failing || []).join(', ') + ' · ' + pr.title,
+    actions: [{ label: 'Retry failed', retry: pr.number, primary: true }, { label: 'Open PR', href: pr.url, external: true }],
+  }));
+  prs.filter(pr => pr.unresolved > 0).forEach(pr => items.push({
+    title: 'Address ' + plural(pr.unresolved, 'review comment') + ' on #' + pr.number, why: pr.title,
+    actions: [{ label: 'See and fix', openPr: pr.number, primary: true }, { label: 'Open PR', href: pr.url, external: true }],
+  }));
+  const waiting = prs.filter(pr => pr.needsApproval && pr.review !== 'APPROVED' && pr.ci !== 'FAILURE').sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  if (waiting.length) {
+    items.push({
+      title: 'Nudge reviewers on ' + plural(waiting.length, 'PR'),
+      why: waiting.slice(0, 4).map(pr => '#' + pr.number + ' (' + daysSince(pr.createdAt) + 'd)').join(', ') + ' waiting for code-owner approval',
+      actions: [{ label: 'Open oldest', href: waiting[0].url, external: true, primary: true }],
+    });
+  }
+  const otherReplies = issues.filter(i => !isQa(i.status) && i.needsReply);
+  if (otherReplies.length) {
+    items.push({
+      title: 'Reply on ' + plural(otherReplies.length, 'Jira ticket'), why: otherReplies.slice(0, 5).map(i => i.key).join(', ') + (otherReplies.length > 5 ? ', …' : ''),
+      actions: [{ label: 'Show them', filter: 'reply', primary: true }],
+    });
+  }
+  return items.slice(0, 8);
+}
+
+function actionButton(a) {
+  const cls = 'btn mini' + (a.primary ? ' approve' : '');
+  if (a.href) return '<a class="' + cls + '" style="text-decoration:none" href="' + esc(a.href) + '"' + (a.external ? ' target="_blank" rel="noreferrer"' : '') + '>' + esc(a.label) + '</a>';
+  if (a.retry) return '<button class="' + cls + '" data-retry="' + a.retry + '">' + esc(a.label) + '</button>';
+  if (a.openPr) return '<button class="' + cls + '" data-open-pr="' + a.openPr + '">' + esc(a.label) + '</button>';
+  if (a.ask) return '<button class="' + cls + '" data-ask="' + esc(a.ask) + '">' + esc(a.label) + '</button>';
+  if (a.filter) return '<button class="' + cls + '" data-filter="' + esc(a.filter) + '">' + esc(a.label) + '</button>';
+  return '';
+}
+
+function barChart(title, caption, rows) {
+  const max = Math.max(1, ...rows.map(r => r.value));
+  return '<div class="card chart"><div class="chart-title">' + esc(title) + '</div><div class="chart-cap">' + esc(caption) + '</div><div class="bars">'
+    + (rows.length ? rows.map(r => '<div class="bar-row" title="' + esc(r.hint) + '"><span class="bar-label">' + esc(r.label) + '</span><span class="bar-track"><span class="bar" style="width:' + Math.max(2, (r.value / max) * 100) + '%"></span></span><span class="bar-val">' + esc(r.value) + '</span></div>').join('') : '<div class="muted">No data.</div>')
+    + '</div></div>';
+}
+
+function prThreadsBlock(pr) {
+  const selected = ui.homeSelected[pr.number] || new Set();
+  return '<div class="pr-threads">'
+    + pr.threads.map(t => '<label class="pr-thread"><input type="checkbox" class="home-pick" data-pr="' + pr.number + '" data-id="' + esc(t.id) + '"' + (selected.has(t.id) ? ' checked' : '') + '>'
+      + '<div><div class="muted" style="font-size:12px"><code>' + esc(t.path) + (t.line ? ':' + esc(t.line) : '') + '</code> · ' + esc(t.author) + (t.url ? ' · <a href="' + esc(t.url) + '" target="_blank" rel="noreferrer">GitHub</a>' : '') + '</div>'
+      + '<div class="pr-thread-body">' + esc(t.body) + '</div></div></label>').join('')
+    + '<textarea id="home-notes" placeholder="Extra guidance for the fix (optional).">' + esc(ui.homeNotes) + '</textarea>'
+    + '<div class="gate-actions"><button class="btn approve mini" data-fix-pr="' + pr.number + '" data-scope="all">Fix all (' + pr.threads.length + ')</button>'
+    + '<button class="btn plain mini" data-fix-pr="' + pr.number + '" data-scope="selected">Fix selected (' + selected.size + ')</button></div></div>';
+}
+
+function prList(prs) {
+  if (!prs.length) return '<div class="muted">No open pull requests.</div>';
+  return prs.map(pr => '<div class="row-item">'
+    + '<div class="row-line"><a class="row-key" href="' + esc(pr.url) + '" target="_blank" rel="noreferrer">#' + pr.number + '</a><span class="row-title" title="' + esc(pr.title) + '">' + esc(pr.title) + '</span><span class="row-age">' + daysSince(pr.createdAt) + 'd</span></div>'
+    + '<div class="row-line meta">' + pill(CI_PILL[pr.ci] || ['gray', pr.ci.toLowerCase()]) + pill(REVIEW_PILL[pr.review] || ['gray', pr.review.toLowerCase()])
+    + (pr.needsApproval ? '<span class="muted">needs approval</span>' : '') + (pr.failing && pr.failing.length ? '<span class="row-fail" title="' + esc(pr.failing.join(', ')) + '">' + esc(pr.failing.join(', ')) + '</span>' : '')
+    + '<span class="row-actions">' + (pr.failing && pr.failing.length ? '<button class="btn mini" data-retry="' + pr.number + '">Retry</button>' : '')
+    + (pr.unresolved ? '<button class="btn mini' + (ui.homeOpenPr === pr.number ? ' approve' : '') + '" data-open-pr="' + pr.number + '">' + pr.unresolved + ' comment' + (pr.unresolved === 1 ? '' : 's') + ' ' + (ui.homeOpenPr === pr.number ? '▾' : '▸') + '</button>' : '') + '</span></div>'
+    + (ui.homeOpenPr === pr.number && pr.threads.length ? prThreadsBlock(pr) : '')
+    + '</div>').join('');
+}
+
+function jiraList(issues) {
+  const filters = [['reply', 'Needs reply', issues.filter(i => i.needsReply).length], ['qa', 'In QA', issues.filter(i => isQa(i.status)).length], ['all', 'All', issues.length]];
+  const shown = ui.jiraFilter === 'reply' ? issues.filter(i => i.needsReply) : ui.jiraFilter === 'qa' ? issues.filter(i => isQa(i.status)) : issues;
+  return '<div class="seg small">' + filters.map(([id, label, n]) => '<button data-jira-filter="' + id + '" class="' + (ui.jiraFilter === id ? 'on' : '') + '">' + label + ' ' + n + '</button>').join('') + '</div>'
+    + '<div class="panel-scroll">' + (shown.length ? shown.map(i => '<div class="row-item">'
+      + '<div class="row-line">' + '<a class="row-key" href="' + esc(JIRA_URL) + '/browse/' + esc(i.key) + '" target="_blank" rel="noreferrer">' + esc(i.key) + '</a><span class="row-title" title="' + esc(i.title) + '">' + esc(i.title) + '</span>' + pill([jiraStatusPill(i.status), i.status]) + '</div>'
+      + (i.lastComment ? '<div class="row-line meta"><span class="row-snip" title="' + esc(i.lastComment.body) + '"><b>' + esc(i.lastComment.mine ? 'You' : i.lastComment.author.split(',')[0]) + '</b> · ' + ago(Date.parse(i.lastComment.at)) + ' · ' + esc(i.lastComment.body) + '</span>' + (i.needsReply ? '<span class="row-actions"><button class="btn mini" data-ask="' + esc(i.key) + '">Ask team</button></span>' : '') + '</div>' : '')
+      + '</div>').join('') : '<div class="muted">Nothing here.</div>') + '</div>';
+}
+
+async function postJson(url, payload) {
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: TOKEN, ...payload }) });
+  const text = await res.text();
+  if (!res.ok) throw new Error(text);
+  return text;
+}
+
+function homeMessage(text) {
+  ui.homeMsg = { text, at: Date.now() };
+  toast(text, /not |fail|error|bad|no failed/i.test(text));
+  render();
+}
+
+async function renderHomeView(main) {
+  const home = await (await fetch('/api/home')).json();
+  ui.homeData = home;
+  const prs = home.github.prs || [];
+  const issues = home.jira.issues || [];
+  const gates = data.tickets.filter(t => t.state && t.state.awaiting in GATE_STEP && !(t.decisions && t.decisions[t.state.awaiting]));
+  const running = data.runs.filter(r => r.status === 'running');
+  const plan = dayPlan(gates, prs, issues);
+  const failingPrs = prs.filter(pr => pr.ci === 'FAILURE' || pr.ci === 'ERROR');
+  const checkedPrs = prs.filter(pr => pr.ci !== 'NONE');
+  const waitingApproval = prs.filter(pr => pr.needsApproval && pr.review !== 'APPROVED');
+  const qaNotes = issues.filter(i => isQa(i.status) && i.needsReply);
+  const replies = issues.filter(i => i.needsReply).length;
+  const statusCounts = {};
+  issues.forEach(i => { statusCounts[i.status] = (statusCounts[i.status] || 0) + 1; });
+  const statusRows = Object.entries(statusCounts).sort((a, b) => b[1] - a[1]).map(([status, n]) => ({ label: status, value: n, hint: status + ': ' + plural(n, 'ticket') }));
+  const ageRows = prs.slice().sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)).map(pr => ({ label: '#' + pr.number, value: daysSince(pr.createdAt), hint: '#' + pr.number + ' ' + pr.title + ' · open ' + daysSince(pr.createdAt) + ' days' }));
+  const chip = (num, label, hot) => '<div class="kpi' + (hot && Number(String(num).split('/')[0]) ? ' hot' : '') + '"><span class="kpi-num">' + num + '</span><span class="kpi-label">' + label + '</span></div>';
+  const freshness = [home.github.at ? 'GitHub ' + ago(home.github.at) : '', home.jira.at ? 'Jira ' + ago(home.jira.at) : ''].filter(Boolean).join(' · ');
+  const today = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  const errors = (home.github.error ? '<div class="err">GitHub: ' + esc(home.github.error) + '</div>' : '') + (home.jira.error ? '<div class="err">Jira: ' + esc(home.jira.error) + ' (VPN on?)</div>' : '');
+  const planHtml = plan.length
+    ? plan.map((item, n) => '<div class="plan-item"><div class="plan-num">' + (n + 1) + '</div><div class="plan-body"><div class="plan-title">' + esc(item.title) + '</div><div class="plan-why" title="' + esc(item.why) + '">' + esc(item.why) + '</div><div class="plan-actions">' + item.actions.map(actionButton).join('') + '</div></div></div>').join('')
+    : '<div class="muted">You are all caught up.</div>';
+
+  main.innerHTML = '<div class="home dense">'
+    + '<div class="home-top"><div class="hello"><h3>' + greeting() + '</h3><span class="muted">' + esc(today) + ' · ' + esc(freshness || 'loading…') + (home.refreshing ? ' · refreshing' : '') + '</span><button class="btn plain mini" id="home-refresh">Refresh</button></div>'
+    + '<div class="kpis">' + chip(gates.length, 'waiting for you', true) + chip(qaNotes.length, 'QA notes', true) + chip(replies, 'Jira replies', true)
+    + chip((checkedPrs.length - failingPrs.length) + '/' + checkedPrs.length, 'PRs passing CI') + chip(waitingApproval.length, 'need approval') + chip(running.length, 'agents running') + '</div></div>'
+    + errors
+    + '<div class="home-grid">'
+    + '<section class="panel"><div class="panel-head"><b>Start your day</b><span class="muted">' + plan.length + '</span></div><div class="panel-scroll">' + runningNow() + planHtml + '</div></section>'
+    + '<section class="panel" id="home-prs"><div class="panel-head"><b>Pull requests</b><span class="muted">' + prs.length + ' open</span></div><div class="panel-scroll">' + prList(prs) + '</div></section>'
+    + '<section class="panel" id="home-jira"><div class="panel-head"><b>Jira</b><span class="muted">' + issues.length + ' open</span></div>' + jiraList(issues) + '</section>'
+    + '<section class="panel side"><div class="panel-head"><b>At a glance</b></div><div class="panel-scroll">'
+    + miniBars('Jira tickets by status', statusRows) + miniBars('PRs by days open', ageRows)
+    + '<div class="mini-title">Jira team</div><div class="chips">' + data.tickets.map(t => '<a class="chip" style="text-decoration:none" href="#' + esc(t.key) + '/overview">' + esc(t.key) + '<small>' + esc((t.state && (t.state.awaiting ? 'waiting' : t.state.stage)) || '') + '</small></a>').join('') + '</div>'
+    + '</div></section>'
+    + '</div></div>';
+
+  document.getElementById('home-refresh').onclick = async ev => {
+    ev.target.disabled = true;
+    ev.target.textContent = 'Refreshing…';
+    await postJson('/api/home/refresh', {}).catch(() => null);
+    render();
+  };
+  main.querySelectorAll('[data-retry]').forEach(el => el.onclick = async () => {
+    const number = Number(el.dataset.retry);
+    if (!await confirmModal('Re-run the failed CI jobs on PR #' + number + '?')) return;
+    el.disabled = true;
+    try { homeMessage('#' + number + ': ' + await postJson('/api/pr/retry', { pr: number })); } catch (e) { homeMessage('#' + number + ': ' + e.message); }
+  });
+  main.querySelectorAll('[data-open-pr]').forEach(el => el.onclick = () => {
+    const number = Number(el.dataset.openPr);
+    ui.homeOpenPr = ui.homeOpenPr === number ? null : number;
+    render();
+  });
+  main.querySelectorAll('.home-pick').forEach(el => el.onchange = () => {
+    const number = Number(el.dataset.pr);
+    ui.homeSelected[number] = ui.homeSelected[number] || new Set();
+    if (el.checked) ui.homeSelected[number].add(el.dataset.id); else ui.homeSelected[number].delete(el.dataset.id);
+    render();
+  });
+  const notes = document.getElementById('home-notes');
+  if (notes) notes.oninput = () => { ui.homeNotes = notes.value; };
+  main.querySelectorAll('[data-fix-pr]').forEach(el => el.onclick = async () => {
+    const number = Number(el.dataset.fixPr);
+    const pr = prs.find(p => p.number === number);
+    const threads = el.dataset.scope === 'all' ? pr.threads.map(t => t.id) : [...(ui.homeSelected[number] || [])];
+    if (!threads.length) { homeMessage('Pick at least one comment first.'); return; }
+    if (!await confirmModal('Let the team fix ' + plural(threads.length, 'comment') + ' on #' + number + ', then commit, push and reply on the threads?')) return;
+    try {
+      await postJson('/api/request', { mode: 'fix-pr', pr: number, threads, text: ui.homeNotes.trim() });
+      ui.homeOpenPr = null;
+      ui.homeNotes = '';
+      ui.homeSelected[number] = new Set();
+      homeMessage('#' + number + ': sent to the team. Track it in the ticket\'s Requests tab.');
+    } catch (e) { homeMessage('#' + number + ': ' + e.message); }
+  });
+  main.querySelectorAll('[data-ask]').forEach(el => el.onclick = async () => {
+    const key = el.dataset.ask;
+    const issue = issues.find(i => i.key === key);
+    const last = issue && issue.lastComment;
+    const text = 'Check the latest comment on ' + key + (last ? ' from ' + last.author + ': "' + last.body + '"' : '') + '. Classify it (bug, environment, out-of-scope, question, needs-info) with evidence, and draft a short reply.';
+    try { await postJson('/api/request', { mode: 'look', key, text }); homeMessage(key + ': the team will look into it. See the ticket\'s Requests tab.'); } catch (e) { homeMessage(key + ': ' + e.message); }
+  });
+  main.querySelectorAll('[data-jira-filter]').forEach(el => el.onclick = () => { ui.jiraFilter = el.dataset.jiraFilter; render(); });
+  main.querySelectorAll('[data-filter]').forEach(el => el.onclick = () => { ui.jiraFilter = el.dataset.filter; render(); });
+}
+
+function miniBars(title, rows) {
+  const max = Math.max(1, ...rows.map(r => r.value));
+  return '<div class="mini-title">' + esc(title) + '</div><div class="bars mini">' + (rows.length ? rows.map(r => '<div class="bar-row" title="' + esc(r.hint) + '"><span class="bar-label">' + esc(r.label) + '</span><span class="bar-track"><span class="bar" style="width:' + Math.max(2, (r.value / max) * 100) + '%"></span></span><span class="bar-val">' + esc(r.value) + '</span></div>').join('') : '<div class="muted">No data.</div>') + '</div>';
+}
+
+let memoryOpen = null;
+async function renderLearningView(main) {
+  const res = await fetch('/api/learning');
+  const d = await res.json();
+  const feedback = d.feedback.length
+    ? '<table class="list"><tr><th>Ticket</th><th>Gate</th><th>Decision</th><th>Your notes</th><th>When</th></tr>' + d.feedback.map(f => '<tr><td><a href="#' + esc(f.key) + '/overview">' + esc(f.key) + '</a></td><td>' + esc(f.gate) + '</td><td><span class="pill ' + esc(f.decision) + '">' + esc(f.decision) + '</span></td><td>' + esc(f.notes || '—') + '</td><td class="muted">' + ago(Date.parse(f.at)) + (f.via ? ' · ' + esc(f.via) : '') + '</td></tr>').join('') + '</table>'
+    : '<div class="muted">No gate decisions yet. Your Change notes land here, and the memory keeper turns the repeatable ones into lessons.</div>';
+  const memory = d.memory.length
+    ? '<table class="list"><tr><th>Memory</th><th>What it says</th><th>Updated</th></tr>' + d.memory.map(m => '<tr><td><a href="#" class="mem" data-file="' + esc(m.file) + '">' + esc(m.name || m.file) + '</a></td><td>' + esc(m.description) + '</td><td class="muted">' + ago(m.mtime) + '</td></tr>').join('') + '</table>'
+    : '<div class="muted">No feedback memories.</div>';
+  let memView = '';
+  if (memoryOpen) {
+    const r = await fetch('/api/memory?name=' + encodeURIComponent(memoryOpen));
+    memView = '<div class="card" style="margin-top:12px">' + markdown(await r.text(), 'mem') + '</div>';
+  }
+  const logs = d.logs.length
+    ? d.logs.map(l => '<details class="card" data-id="log-' + esc(l.key) + '"><summary><b>' + esc(l.key) + '</b> <span class="muted">' + ago(l.mtime) + '</span></summary>' + markdown(l.text, 'log') + '</details>').join('')
+    : '<div class="muted">No run lessons yet. The memory keeper writes one per build.</div>';
+  const inbox = (d.inbox || []).length
+    ? '<table class="list"><tr><th>Status</th><th>For</th><th>Your feedback</th><th>What the team did</th><th>When</th></tr>' + d.inbox.map(f => '<tr><td><span class="pill ' + esc(f.status) + '">' + esc(f.status) + '</span></td><td>' + esc(f.role) + '</td><td>' + esc(f.text) + '</td><td class="muted">' + esc(f.result || (f.status === 'pending' ? 'Waiting for the memory keeper' : '')) + '</td><td class="muted">' + ago(Date.parse(f.at)) + '</td></tr>').join('') + '</table>'
+    : '<div class="muted">Nothing sent yet.</div>';
+  const form = '<div class="card feedback-form"><b>Teach the team</b><div class="muted" style="font-size:12px;margin:2px 0 8px">Write a rule or a correction, for example "Always reuse ErrorMessage for error states". The memory keeper adds it to Team lessons or to your Claude memory, without duplicates.</div>'
+    + '<textarea id="feedback-text" placeholder="What should the agents do differently?">' + esc(ui.feedbackText) + '</textarea>'
+    + '<div class="row"><select id="feedback-role">' + FEEDBACK_ROLES.map(r => '<option' + (r === ui.feedbackRole ? ' selected' : '') + '>' + esc(r) + '</option>').join('') + '</select>'
+    + '<button class="btn approve" id="feedback-send">Send feedback</button><span id="feedback-msg" class="muted" style="font-size:12px"></span></div></div>';
+  main.innerHTML = form + '<h2 class="section">Your direct feedback</h2><div class="card">' + inbox + '</div>' + '<div class="hint">How the team learns: your gate feedback, plus every review finding, rejected finding and test failure, goes to the memory keeper. It keeps the repeatable ones in Team lessons, which every agent reads before it starts, and saves your corrections to your Claude memory.</div>'
+    + '<div class="grid2"><div><h2 class="section" style="margin-top:0">Team lessons <span class="muted" style="text-transform:none;letter-spacing:0">· read by every agent · updated ' + ago(d.teamLessons.mtime) + '</span></h2><div class="card">' + (d.teamLessons.text ? markdown(d.teamLessons.text, 'tl') : '<div class="muted">Empty.</div>') + '</div></div>'
+    + '<div><h2 class="section" style="margin-top:0">Your feedback at gates</h2><div class="card">' + feedback + '</div>'
+    + '<h2 class="section">Your feedback memories</h2><div class="card">' + memory + memView + '</div></div></div>'
+    + '<h2 class="section">Lessons per run</h2>' + logs;
+  document.querySelectorAll('a.mem').forEach(el => el.onclick = ev => { ev.preventDefault(); memoryOpen = memoryOpen === el.dataset.file ? null : el.dataset.file; render(); });
+  const box = document.getElementById('feedback-text');
+  box.oninput = () => { ui.feedbackText = box.value; };
+  const roleSelect = document.getElementById('feedback-role');
+  roleSelect.onchange = () => { ui.feedbackRole = roleSelect.value; };
+  document.getElementById('feedback-send').onclick = async () => {
+    const msg = document.getElementById('feedback-msg');
+    if (!ui.feedbackText.trim()) { msg.textContent = 'Write something first.'; return; }
+    try {
+      const res = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: TOKEN, text: ui.feedbackText, role: ui.feedbackRole }) });
+      const text = await res.text();
+      if (!res.ok) throw new Error(text);
+      ui.feedbackText = '';
+      toast('Feedback sent. The memory keeper picks it up.');
+      render();
+    } catch (e) {
+      msg.textContent = 'Not sent: ' + e.message;
+      toast('Feedback not sent: ' + e.message, true);
+    }
+  };
+}
+
+let rendering = false;
+async function render() {
+  if (!data || rendering) return;
+  if (document.activeElement && (['gate-notes', 'feedback-text', 'feedback-role', 'request-text', 'home-notes', 'next-notes', 'bt-notes', 'cost-days', 'repo-path'].includes(document.activeElement.id) || document.activeElement.classList.contains('repo-note'))) { renderSidebar(); return; }
+  rendering = true;
+  try {
+    const running = data.runs.filter(r => r.status === 'running').length;
+    const summary = document.getElementById('summary');
+    summary.textContent = running ? running + ' running' : 'idle';
+    summary.className = 'badge ' + (running ? 'running' : '');
+    renderSidebar();
+    const main = document.getElementById('main');
+    const scroll = main.scrollTop;
+    const drawerEl = document.getElementById('drawer');
+    const drawerScroll = drawerEl && drawerEl.getAttribute('aria-label') === (ui.key + ' details') ? drawerEl.scrollTop : 0;
+    const boardScroll = document.querySelector('.board') ? document.querySelector('.board').scrollLeft : 0;
+    const openState = new Map([...document.querySelectorAll('details[data-id]')].map(el => [el.dataset.id, el.open]));
+    document.querySelector('.layout').classList.toggle('editing', ui.view === 'editor');
+    await ROUTES.find(r => r.id === ui.view).render(main);
+    document.querySelectorAll('details[data-id]').forEach(el => { if (openState.has(el.dataset.id)) el.open = openState.get(el.dataset.id); });
+    main.scrollTop = scroll;
+    if (document.querySelector('.board')) document.querySelector('.board').scrollLeft = boardScroll;
+    if (document.getElementById('drawer')) document.getElementById('drawer').scrollTop = drawerScroll;
+    syncLive();
+  } finally {
+    rendering = false;
+  }
+}
+
+document.getElementById('start-form').onsubmit = async ev => {
+  ev.preventDefault();
+  const input = document.getElementById('start-ticket');
+  const msg = document.getElementById('start-msg');
+  const value = input.value.trim();
+  if (!value) { msg.textContent = 'Enter a Jira key or link.'; return; }
+  document.getElementById('start-go').disabled = true;
+  msg.textContent = 'Checking Jira…';
+  try {
+    const res = await fetch('/api/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: TOKEN, ticket: value }) });
+    const text = await res.text();
+    if (!res.ok) throw new Error(text);
+    const started = JSON.parse(text);
+    input.value = '';
+    msg.textContent = started.key + ' queued: the team starts the plan.';
+    ui.view = 'tickets';
+    ui.key = started.key;
+    ui.tab = 'overview';
+    setHash();
+    await poll.once();
+  } catch (e) {
+    msg.textContent = e.message;
+  } finally {
+    document.getElementById('start-go').disabled = false;
+  }
+};
+window.addEventListener('hashchange', () => { applyHash(); render(); });
+
+async function loadOverview() {
+  const res = await fetch('/api/overview');
+  data = await res.json();
+}
+
+async function poll() {
+  try {
+    await loadOverview();
+    document.getElementById('updated').textContent = 'live · ' + new Date().toLocaleTimeString();
+    document.getElementById('pulse').style.background = 'var(--green)';
+    await render();
+  } catch (e) {
+    document.getElementById('updated').textContent = 'disconnected, retrying…';
+    document.getElementById('pulse').style.background = 'var(--red)';
+    if (!data) {
+      const here = location.protocol === 'file:' ? 'a local file' : location.origin;
+      document.getElementById('main').innerHTML = '<div class="empty">This page is open from ' + esc(here) + ', so it cannot reach the dashboard API.<br><br>'
+        + 'Open <a href="http://localhost:4317">http://localhost:4317</a> instead. If that does not load, run <code>/jira-team dashboard</code> to start the server.</div>';
+    }
+  }
+  setTimeout(poll, POLL_MS);
+}
+poll.once = async () => { await loadOverview(); await render(); };
+
+poll();
+</script>
+</body>
+</html>

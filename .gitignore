@@ -1,0 +1,25 @@
+node_modules/
+.DS_Store
+*.bak-*
+.env*
+# Everything below is created at run time and can hold private data.
+config.json
+repos.json
+accounts.json
+.auth/
+.token
+.chrome-profile/
+mcp-output/
+/team/browser/server/
+/team/browser/selftest/dir/browser/*
+!/team/browser/selftest/dir/browser/SELF.spec.ts
+/team/editor/
+/team/ontology/
+/team/runs/
+/team/bg/
+/team/learning-sources/
+/team/repo-lessons/
+/team/*.md
+/team/*-*/
+/team/.watch-seen.json
+/team/feedback-inbox.json
